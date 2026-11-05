@@ -1,0 +1,36 @@
+.form {
+  width: min(360px, calc(100vw - 80px));
+  overflow-wrap: anywhere;
+}
+.form label {
+  display: block;
+  margin: 12px 0 6px;
+}
+.form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.download {
+  display: inline-block;
+  min-height: 40px;
+  padding: 10px;
+  box-sizing: border-box;
+  color: var(--text);
+  background: var(--surface-subtle);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-small);
+}

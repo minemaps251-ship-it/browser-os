@@ -36,6 +36,7 @@ export type VirtualFileSystem = ReturnType<typeof createVfsService>
 
 export function createVfsReadService(repository: VfsReadRepository) {
   return {
+    listMetadata: () => repository.listMetadata(),
     readFile: (id: NodeId) => repository.readDocument(id),
     ancestors: (id: NodeId) => repository.getAncestors(id),
     stat: (id: NodeId) => repository.getNode(id),

@@ -1,5 +1,6 @@
 import {
   decodePreferences,
+  defaultPreferences,
   type PreferenceRepository,
 } from '../preferences/service'
 import { STORES } from './schema'
@@ -9,9 +10,9 @@ import type { DatabaseConnection } from './types'
 export function createIndexedDbPreferenceRepository(
   connection: DatabaseConnection,
 ): PreferenceRepository {
-  async function transact(
+  async function transact<T>(
     mode: IDBTransactionMode,
-    operation: (store: IDBObjectStore) => Promise<unknown>,
+    operation: (store: IDBObjectStore) => Promise<T>,
   ) {
     const transaction = connection.database.transaction(STORES.settings, mode)
     const done = transactionDone(transaction).then(
@@ -35,34 +36,46 @@ export function createIndexedDbPreferenceRepository(
       throw error
     }
   }
+  function decodeRecord(raw: unknown) {
+    if (raw === undefined) return decodePreferences(undefined)
+    if (
+      !raw ||
+      typeof raw !== 'object' ||
+      !('schemaVersion' in raw) ||
+      raw.schemaVersion !== 1 ||
+      !('value' in raw)
+    )
+      throw new Error(
+        'Saved desktop preferences are invalid. Reset them in Settings to recover.',
+      )
+    return decodePreferences(raw.value)
+  }
   return {
-    read: async () => {
-      const raw = await transact('readonly', (store) =>
-        requestResult<unknown>(store.get('shell')),
-      )
-      if (raw === undefined) return decodePreferences(undefined)
-      if (
-        !raw ||
-        typeof raw !== 'object' ||
-        !('schemaVersion' in raw) ||
-        raw.schemaVersion !== 1 ||
-        !('value' in raw)
-      )
-        throw new Error(
-          'Saved desktop preferences are invalid. Reset them in Settings to recover.',
+    read: () =>
+      transact('readonly', async (store) =>
+        decodeRecord(await requestResult<unknown>(store.get('shell'))),
+      ),
+    patch: (patch) =>
+      transact('readwrite', async (store) => {
+        const current = decodeRecord(
+          await requestResult<unknown>(store.get('shell')),
         )
-      return decodePreferences(raw.value)
-    },
-    write: async (value) => {
-      await transact('readwrite', (store) =>
-        requestResult(
+        const next = decodePreferences({ ...current, ...patch })
+        await requestResult(
+          store.put({ key: 'shell', schemaVersion: 1, value: next }),
+        )
+        return next
+      }),
+    reset: () =>
+      transact('readwrite', async (store) => {
+        await requestResult(
           store.put({
             key: 'shell',
             schemaVersion: 1,
-            value: decodePreferences(value),
+            value: defaultPreferences,
           }),
-        ),
-      )
-    },
+        )
+        return defaultPreferences
+      }),
   }
 }

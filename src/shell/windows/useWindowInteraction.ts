@@ -91,6 +91,9 @@ export function useWindowInteraction(
   useEffect(() => {
     const element = frame.current
     const workspace = element?.parentElement
+    let workspaceSize = workspace?.getBoundingClientRect()
+    let viewportWidth = window.innerWidth
+    let viewportHeight = window.innerHeight
     function restore() {
       const current = session.current
       if (!current) return
@@ -119,9 +122,22 @@ export function useWindowInteraction(
         restore()
     })
     function resize() {
+      const rect = workspace?.getBoundingClientRect()
+      const expectedSize = session.current?.area ?? workspaceSize
+      // ResizeObserver also delivers an initial notification. Unchanged sizes
+      // must not cancel an interaction that started before that delivery.
+      if (
+        rect?.width === expectedSize?.width &&
+        rect?.height === expectedSize?.height &&
+        window.innerWidth === viewportWidth &&
+        window.innerHeight === viewportHeight
+      )
+        return
+      workspaceSize = rect
+      viewportWidth = window.innerWidth
+      viewportHeight = window.innerHeight
       restore()
       const bounds = runtime.windows.getState().byId[id]?.bounds
-      const rect = workspace?.getBoundingClientRect()
       if (bounds && rect && rect.width > 0 && rect.height > 0)
         runtime.fitWindowToArea(id, rect)
     }

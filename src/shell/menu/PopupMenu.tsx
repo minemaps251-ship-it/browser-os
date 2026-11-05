@@ -54,6 +54,20 @@ export function PopupMenu({
     }
     // The owner keeps an open menu's anchor and dismiss callback stable.
   }, [anchor, onClose])
+  useEffect(() => {
+    const element = menu.current
+    const focused = document.activeElement
+    if (
+      element &&
+      (focused === element ||
+        (focused instanceof HTMLButtonElement &&
+          element.contains(focused) &&
+          focused.disabled))
+    )
+      (
+        element.querySelector<HTMLElement>('button:not(:disabled)') ?? element
+      ).focus()
+  }, [items])
   return createPortal(
     <div
       ref={menu}

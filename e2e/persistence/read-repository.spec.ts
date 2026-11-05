@@ -63,6 +63,7 @@ for (const corruption of [
       result.stat,
       result.path,
       result.audit,
+      result.metadata,
     ])
       expect(failure).toMatchObject({
         ok: false,
@@ -87,6 +88,7 @@ for (const corruption of [
       ok: false,
       error: { code: 'CORRUPT_DATA', nodeId: 'read-file' },
     })
+    expect(result.metadata.ok).toBe(true)
     expect(result.listing.ok).toBe(true)
     expect(result.stat.ok).toBe(true)
     expect(result.healthy).toMatchObject({
@@ -120,6 +122,10 @@ test('returns typed storage errors for a closed connection', async ({
     (name) => window.idbRead.closed(name),
     name,
   )
+  expect(result.metadata).toMatchObject({
+    ok: false,
+    error: { code: 'STORAGE_UNAVAILABLE' },
+  })
   expect(result.node).toMatchObject({
     ok: false,
     error: { code: 'STORAGE_UNAVAILABLE' },

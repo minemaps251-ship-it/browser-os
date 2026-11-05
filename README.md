@@ -41,16 +41,30 @@ another workspace.
 
 ## Implemented features
 
-| Area        | Behavior                                                                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| Desktop     | Dock, app shortcuts, light/dark/system appearance, clock and workspace refresh                                    |
-| Windows     | Pointer and keyboard move/resize, minimize, maximize/restore, menus and focus return                              |
-| Files       | Browse, create, rename, move, copy text files and delete files/folders; open in Notes or Editor                   |
-| Notes       | Explicit Save/Save As, dirty-close protection, conflicts and recovery of deleted documents through Save As        |
-| Code Editor | Lazy CodeMirror, JS/TS/JSX/TSX highlighting, up to 20 tabs, find/replace, undo/redo and per-tab selection/history |
-| Terminal    | `pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `echo`, `clear`, `cp`, `mv`, `rm`, `help`; bounded output and history |
-| Settings    | Committed appearance preference, storage-mode information and versioned saved-data JSON export                    |
-| Recovery    | Classified storage errors, retry, user-selected temporary mode and isolated application render failures           |
+| Area        | Behavior                                                                                                               |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Desktop     | Dock, app shortcuts, light/dark/system appearance, clock and workspace refresh                                         |
+| Windows     | Pointer and keyboard move/resize, minimize, maximize/restore, menus and focus return                                   |
+| Files       | Browse, create, rename, move, copy and delete; upload UTF-8 text files, download saved copies; open in Notes or Editor |
+| Notes       | Explicit Save/Save As, dirty-close protection, conflicts and recovery of deleted documents through Save As             |
+| Code Editor | Lazy CodeMirror, JS/TS/JSX/TSX highlighting, up to 20 tabs, find/replace, undo/redo and per-tab selection/history      |
+| Terminal    | `pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `echo`, `clear`, `cp`, `mv`, `rm`, `help`; bounded output and history      |
+| Settings    | Committed appearance preference, storage-mode information and versioned saved-data JSON export                         |
+| Recovery    | Classified storage errors, retry, user-selected temporary mode and isolated application render failures                |
+
+Use **Search** in the top bar to find saved files by name, launch applications,
+or run available actions from the application focused when search opens. File
+results show their paths; use ↑/↓ and Enter to open, or Escape to close. Search
+uses metadata only. Changes from another browser tab follow the existing workspace
+Refresh and visibility refresh behavior.
+
+In Files, use **Upload** to bring one UTF-8 `.txt`, `.md`, `.js`, `.ts` or
+`.json` file into the current folder (up to 1 MiB, within the workspace quotas).
+On a name collision, choose another name or cancel; existing files are preserved.
+Select a file and choose **Download → Download file** to save its committed text
+on your computer. Unsaved editor changes are excluded. BOM and line endings are
+preserved. This exchanges individual text files; restoring workspace JSON backups
+is still unavailable.
 
 Notes is the default text-file handler. Files also offers **Open in Code Editor**.
 The editor preserves LF/CRLF/CR; mixed line endings require explicit conversion
@@ -91,8 +105,10 @@ Run these sequentially: preview suites share the build directory and server port
 On Linux, use Playwright's `install --with-deps` to install system libraries too.
 See [CONTRIBUTING](CONTRIBUTING.md) for CI, reports and setup details.
 
-The latest local validation contains 550 unit/integration tests, 102 Chromium
-scenarios, 180 native IndexedDB checks and 30 Firefox/WebKit smoke scenarios.
+The current local feature validation passes 614 unit/integration tests, 125 Chromium
+scenarios, 16 native IndexedDB metadata/read checks and 60 Firefox/WebKit smoke
+scenarios. The separate full persistence suite remains available through
+`npm run test:persistence`.
 GitHub Actions runs quality and browser jobs. The [hosted run for the deployed commit](https://github.com/minemaps251-ship-it/browser-os/actions/runs/37501336075)
 passed quality, Chromium, native persistence and Firefox/WebKit smoke. New changes
 still need their own hosted run after pushing. Playwright WebKit coverage does not establish full Safari/iOS support.
@@ -105,7 +121,7 @@ speed thresholds and does not certify the absence of all memory leaks.
 ## Current limits
 
 - Text-only VFS: 2,000 nodes, 1 MiB per file and 10 MiB total UTF-8 text. Recursive
-  folder copy, binary files, trash and import/reset are not implemented.
+  folder copy, binary files, trash and workspace restore/reset are not implemented.
 - JSON export is bounded to 64 MiB and prepared synchronously. Downloaded copies
   remain unchanged until prepared again; there is no restore/import UI.
 - Saved data is origin-local. There is no backend synchronization or account system;
@@ -121,8 +137,7 @@ speed thresholds and does not certify the absence of all memory leaks.
 Finish manual accessibility checks. The [production demo](https://browser-os-flax.vercel.app/)
 is published on Vercel; see the [deployment checklist and verification record](DEPLOYMENT.md).
 A walkthrough and genuine screenshots are available; a recorded demo video is optional
-future work. New commits must pass CI. Task Manager, command palette, extra utility
-apps and advanced window layouts remain optional.
+future work. New commits must pass CI. Task Manager, extra utility apps and advanced window layouts remain optional.
 
 ## License
 

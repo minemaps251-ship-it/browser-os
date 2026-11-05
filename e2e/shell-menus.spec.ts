@@ -1,5 +1,112 @@
 import { expect, test } from '@playwright/test'
 
+test('stale tabs preserve unrelated desktop preferences and workspace refresh reloads them', async ({
+  page,
+  context,
+}) => {
+  // Keep the second service stale deliberately; this scenario exercises explicit
+  // refresh, independently of visibility-triggered refresh in the host browser.
+  await context.addInitScript(() => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'hidden',
+    })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Open Settings', exact: true }).click()
+  const second = await context.newPage()
+  try {
+    await second.goto('/')
+    await second
+      .getByRole('button', { name: 'Open Settings', exact: true })
+      .click()
+    await expect(
+      second.getByRole('combobox', { name: 'Wallpaper' }),
+    ).toHaveValue('warm')
+    await page.getByRole('combobox', { name: 'Wallpaper' }).selectOption('cool')
+    await expect(page.locator('main')).toHaveAttribute('data-wallpaper', 'cool')
+    await second
+      .getByRole('checkbox', { name: 'Reduce interface motion' })
+      .click()
+    await expect(second.locator('main')).toHaveAttribute(
+      'data-reduce-motion',
+      'true',
+    )
+    await expect(second.locator('main')).toHaveAttribute(
+      'data-wallpaper',
+      'cool',
+    )
+    const pins = second.getByRole('group', { name: 'Keep in Dock' })
+    await pins.getByRole('checkbox', { name: 'Notes', exact: true }).click()
+    await expect(
+      second
+        .getByRole('navigation', { name: 'Running applications' })
+        .getByRole('button', { name: 'Notes', exact: true }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Refresh workspace' }).click()
+    await expect(page.locator('main')).toHaveAttribute(
+      'data-reduce-motion',
+      'true',
+    )
+    await expect(
+      page
+        .getByRole('group', { name: 'Keep in Dock' })
+        .getByRole('checkbox', { name: 'Notes', exact: true }),
+    ).toBeChecked()
+    await page.reload()
+    await expect(page.locator('main')).toHaveAttribute('data-wallpaper', 'cool')
+    await expect(page.locator('main')).toHaveAttribute(
+      'data-reduce-motion',
+      'true',
+    )
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Running applications' })
+        .getByRole('button', { name: 'Notes', exact: true }),
+    ).toBeVisible()
+  } finally {
+    await second.close()
+  }
+})
+
+test('aborted desktop preference patches keep committed settings and allow retry', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Open Settings', exact: true }).click()
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function (value, key) {
+      const request =
+        key === undefined
+          ? original.call(this, value)
+          : original.call(this, value, key)
+      if (this.name === 'settings' && value?.key === 'shell') {
+        IDBObjectStore.prototype.put = original
+        const transaction = this.transaction
+        request.addEventListener('success', () => transaction.abort(), {
+          once: true,
+        })
+      }
+      return request
+    }
+  })
+  await page.getByRole('combobox', { name: 'Wallpaper' }).selectOption('cool')
+  await expect(page.getByRole('alert')).toContainText(
+    'previous settings have been kept',
+  )
+  await expect(page.locator('main')).toHaveAttribute('data-wallpaper', 'warm')
+  await page.getByRole('button', { name: 'Refresh workspace' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('combobox', { name: 'Wallpaper' })).toHaveValue(
+    'warm',
+  )
+  await page.getByRole('combobox', { name: 'Wallpaper' }).selectOption('cool')
+  await expect(page.locator('main')).toHaveAttribute('data-wallpaper', 'cool')
+  await page.reload()
+  await expect(page.locator('main')).toHaveAttribute('data-wallpaper', 'cool')
+})
+
 test('active app menus save through the document session and preserve close guards', async ({
   page,
 }) => {
@@ -243,6 +350,16 @@ test('invalid saved desktop preferences are preserved until an explicit reset', 
         request.onerror = () => reject(request.error)
       }),
   )
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText(
+    'Saved desktop preferences are invalid',
+  )
+  await page.getByRole('button', { name: 'Open Settings', exact: true }).click()
+  await page.getByRole('combobox', { name: 'Wallpaper' }).selectOption('cool')
+  await expect(page.getByRole('alert')).toContainText(
+    'Saved desktop preferences are invalid',
+  )
+  await expect(page.locator('main')).toHaveAttribute('data-wallpaper', 'warm')
   await page.reload()
   await expect(page.getByRole('alert')).toContainText(
     'Saved desktop preferences are invalid',

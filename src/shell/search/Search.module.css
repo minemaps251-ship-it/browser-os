@@ -1,0 +1,70 @@
+.trigger {
+  min-height: 34px;
+  padding: 6px 10px;
+  font: inherit;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+}
+.content {
+  width: min(360px, calc(100vw - 80px));
+  overflow-wrap: anywhere;
+}
+.content > label {
+  display: block;
+  margin-bottom: 6px;
+}
+.content > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.results {
+  max-height: min(320px, 32dvh);
+  overflow: auto;
+}
+.results h3 {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 12px 4px 4px;
+}
+.option {
+  padding: 10px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+.option strong,
+.option span {
+  display: block;
+}
+.option span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.option[aria-selected='true'] {
+  background: var(--selected-surface);
+  border-color: var(--accent);
+  color: var(--selected-text);
+}
+.close {
+  display: block;
+  margin-left: auto;
+}
+.pending {
+  font-size: 12px;
+}
+@media (forced-colors: active) {
+  .option[aria-selected='true'] {
+    outline: 2px solid Highlight;
+  }
+}

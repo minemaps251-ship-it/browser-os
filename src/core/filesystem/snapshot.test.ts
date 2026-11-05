@@ -18,6 +18,12 @@ it('captures immutable committed metadata/content that cannot change after write
     text: 'before',
   })
   if (!created.ok) throw new Error(created.error.message)
+  const metadata = await repository.listMetadata()
+  if (!metadata.ok) throw new Error(metadata.error.message)
+  expect(Object.isFrozen(metadata.value)).toBe(true)
+  expect(
+    metadata.value.find((node) => node.id === created.value),
+  ).not.toHaveProperty('content')
   const copy = repository.snapshot()
   expect(Object.isFrozen(copy.nodes)).toBe(true)
   expect(Object.isFrozen(copy.contents)).toBe(true)
@@ -34,4 +40,11 @@ it('captures immutable committed metadata/content that cannot change after write
   await repository.remove(created.value, { recursive: false })
   expect(copy.nodes).toContain(oldNode)
   expect(repository.snapshot().contents).toHaveLength(0)
+  expect(
+    metadata.value.find((node) => node.id === created.value),
+  ).toMatchObject({ name: 'source.txt', contentRevision: 1 })
+  const latest = await repository.listMetadata()
+  expect(
+    latest.ok && latest.value.some((node) => node.id === created.value),
+  ).toBe(false)
 })

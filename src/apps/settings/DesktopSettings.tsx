@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react'
 import { useRuntime } from '../../app/runtimeContext'
-import { defaultPreferences } from '../../core/preferences/service'
 import { pinnedApps } from '../../core/preferences/dock'
 export function DesktopSettings() {
   const runtime = useRuntime()
@@ -85,7 +84,7 @@ export function DesktopSettings() {
       <button
         disabled={busy}
         onClick={() => {
-          void runtime.preferences.update(defaultPreferences)
+          void runtime.preferences.reset()
         }}
       >
         Reset desktop preferences

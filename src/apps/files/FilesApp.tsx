@@ -7,6 +7,11 @@ import { CreateEntryDialog, type CreateDestination } from './CreateEntryDialog'
 import { RenameEntryForm, type RenameTarget } from './RenameEntryForm'
 import { DeleteEntryDialog, type DeleteTarget } from './DeleteEntryDialog'
 import { TransferEntryDialog, type TransferTarget } from './TransferEntryDialog'
+import {
+  UploadTextFileDialog,
+  type UploadDestination,
+} from './UploadTextFileDialog'
+import { DownloadTextFileDialog } from './DownloadTextFileDialog'
 import type { FileSystemNode, NodeId } from '../../core/filesystem/types'
 import type { WindowId } from '../../core/shared/ids'
 import styles from './FilesApp.module.css'
@@ -37,6 +42,13 @@ export default function FilesApp() {
   const newFolder = useRef<HTMLButtonElement>(null)
   const newFile = useRef<HTMLButtonElement>(null)
   const [creation, setCreation] = useState<CreateDestination | null>(null)
+  const [uploading, setUploading] = useState<UploadDestination | null>(null)
+  const [downloading, setDownloading] = useState<NodeId | null>(null)
+  const uploadButton = useRef<HTMLButtonElement>(null)
+  const downloadButton = useRef<HTMLButtonElement>(null)
+  const uploadWindow = useRef<WindowId | null>(null)
+  const downloadWindow = useRef<WindowId | null>(null)
+  const externalDialogOpen = !!uploading || !!downloading
   const focusAfterMutation = useRef<{
     kind:
       | CreateDestination['kind']
@@ -45,6 +57,8 @@ export default function FilesApp() {
       | 'delete-cancel'
       | 'copy'
       | 'move'
+      | 'upload'
+      | 'download'
     windowId: WindowId | null
   } | null>(null)
   const focusAfterNavigation = useRef<WindowId | null>(null)
@@ -71,6 +85,8 @@ export default function FilesApp() {
       renaming ||
       deleting ||
       transferring ||
+      uploading ||
+      downloading ||
       snapshot.status !== 'ready' ||
       !completed
     )
@@ -88,13 +104,30 @@ export default function FilesApp() {
         rename: renameButton,
         directory: newFolder,
         file: newFile,
+        upload: uploadButton,
+        download: downloadButton,
       }[completed.kind]
       if (trigger.current?.disabled) heading.current?.focus()
       trigger.current?.focus()
     }
-  }, [snapshot, runtime, renaming, deleting, transferring])
+  }, [
+    snapshot,
+    runtime,
+    renaming,
+    deleting,
+    transferring,
+    uploading,
+    downloading,
+  ])
   async function openFile(id: NodeId, appId?: AppId) {
-    if (openPending.current || renaming || creation || deleting || transferring)
+    if (
+      openPending.current ||
+      renaming ||
+      creation ||
+      deleting ||
+      transferring ||
+      externalDialogOpen
+    )
       return
     openPending.current = true
     setOpening(true)
@@ -138,6 +171,7 @@ export default function FilesApp() {
       deleting ||
       creation ||
       transferring ||
+      externalDialogOpen ||
       snapshot.status !== 'ready' ||
       (mode === 'copy' && entry.kind !== 'file') ||
       (mode === 'move' && entry.metadata.protected)
@@ -164,6 +198,7 @@ export default function FilesApp() {
       creation ||
       transferring ||
       deleting ||
+      externalDialogOpen ||
       snapshot.status !== 'ready' ||
       entry.metadata.protected
     )
@@ -185,6 +220,7 @@ export default function FilesApp() {
       deleting ||
       creation ||
       transferring ||
+      externalDialogOpen ||
       snapshot.status !== 'ready' ||
       !snapshot.directoryId ||
       entry.metadata.protected
@@ -201,7 +237,7 @@ export default function FilesApp() {
     })
   }
   function navigate(id: NodeId) {
-    if (renaming || deleting || transferring) return
+    if (renaming || deleting || transferring || externalDialogOpen) return
     focusAfterNavigation.current = runtime.windows.getState().focusedId
     setSelected(null)
     setFileNotice(null)
@@ -214,6 +250,7 @@ export default function FilesApp() {
       renaming ||
       deleting ||
       transferring ||
+      externalDialogOpen ||
       snapshot.status !== 'ready' ||
       !snapshot.directoryId
     )
@@ -232,7 +269,22 @@ export default function FilesApp() {
     !renaming &&
     !creation &&
     !deleting &&
-    !transferring
+    !transferring &&
+    !externalDialogOpen
+  function startUpload() {
+    if (!commandsAvailable || !snapshot.directoryId) return
+    uploadWindow.current = runtime.windows.getState().focusedId
+    setOperationNotice(null)
+    setUploading({
+      parentId: snapshot.directoryId,
+      parentName: snapshot.breadcrumbs.at(-1)?.name ?? 'Workspace',
+    })
+  }
+  function startDownload() {
+    if (!commandsAvailable || selectedEntry?.kind !== 'file') return
+    downloadWindow.current = runtime.windows.getState().focusedId
+    setDownloading(selectedEntry.id)
+  }
   useAppCommands([
     {
       id: 'files.new-folder',
@@ -248,10 +300,38 @@ export default function FilesApp() {
       enabled: commandsAvailable,
       run: () => openCreation('file'),
     },
+    {
+      id: 'files.upload',
+      label: 'Upload text file…',
+      group: 'File',
+      enabled: commandsAvailable,
+      run: startUpload,
+    },
+    {
+      id: 'files.download',
+      label: 'Download saved file…',
+      group: 'File',
+      enabled: commandsAvailable && selectedEntry?.kind === 'file',
+      run: startDownload,
+    },
   ])
   return (
     <div className={styles.app}>
       <div className={styles.toolbar}>
+        <button
+          ref={uploadButton}
+          disabled={!commandsAvailable}
+          onClick={startUpload}
+        >
+          Upload
+        </button>
+        <button
+          ref={downloadButton}
+          disabled={!commandsAvailable || selectedEntry?.kind !== 'file'}
+          onClick={startDownload}
+        >
+          Download
+        </button>
         <button
           disabled={!!renaming}
           onClick={() => {
@@ -503,6 +583,39 @@ export default function FilesApp() {
       )}
       {operationNotice && <p role="status">{operationNotice}</p>}
       {fileNotice && selectedEntry && <p role="status">{fileNotice}</p>}
+      {uploading && (
+        <UploadTextFileDialog
+          destination={uploading}
+          vfs={runtime.vfs}
+          returnFocus={uploadButton}
+          onCancel={() => setUploading(null)}
+          onUploaded={(id) => {
+            if (session.getSnapshot().directoryId === uploading.parentId) {
+              setSelected(id)
+              setFileNotice('The text file has been uploaded.')
+              focusAfterMutation.current = {
+                kind: 'upload',
+                windowId: uploadWindow.current,
+              }
+            }
+            setUploading(null)
+          }}
+        />
+      )}
+      {downloading && (
+        <DownloadTextFileDialog
+          fileId={downloading}
+          vfs={runtime.vfs}
+          returnFocus={downloadButton}
+          onClose={() => {
+            focusAfterMutation.current = {
+              kind: 'download',
+              windowId: downloadWindow.current,
+            }
+            setDownloading(null)
+          }}
+        />
+      )}
       {transferring && (
         <TransferEntryDialog
           target={transferring}

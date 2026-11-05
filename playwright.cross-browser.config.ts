@@ -3,6 +3,14 @@ import desktop from './playwright.config.js'
 
 // Reuse the same critical contracts rather than maintaining weaker browser copies.
 const scenarios = [
+  'search finds an uploaded document without Files, opens it, executes Save and keeps app reuse',
+  'search filters locally without content reads and refreshes renamed, moved and deleted results',
+  'compact search supports keyboard selection, Escape, IME and app launch after a file-provider error',
+  'uploads a text file into the selected folder, edits, saves, downloads and restores it after reload',
+  'text uploads preserve existing files on collisions and preserve BOM and line endings on download',
+  'rejects invalid UTF-8, binary, unsupported and oversized uploads and permits a valid retry on a compact viewport',
+  'stale tabs preserve unrelated desktop preferences and workspace refresh reloads them',
+  'aborted desktop preference patches keep committed settings and allow retry',
   'shared shortcuts target the active process and ignore composition and modal dialogs',
   'active app menus save through the document session and preserve close guards',
   'menus support keyboard navigation, dismissal and current app contributions',
@@ -32,6 +40,8 @@ export default defineConfig({
   workers: 2,
   outputDir: 'test-results/cross-browser',
   testMatch: [
+    'search.spec.ts',
+    'text-file-transfer.spec.ts',
     'shell-menus.spec.ts',
     'accessibility.spec.ts',
     'boot.spec.ts',

@@ -58,6 +58,28 @@ export function createIndexedDbReadRepository(
   connection: DatabaseConnection,
 ): VfsReadRepository {
   return {
+    listMetadata: () =>
+      read(connection, [STORES.nodes, STORES.meta], async (transaction) => {
+        const meta = transaction.objectStore(STORES.meta)
+        const [records, schema, totals] = await Promise.all([
+          requestResult<unknown[]>(
+            transaction
+              .objectStore(STORES.nodes)
+              .getAll(undefined, VFS_LIMITS.maxNodes + 1),
+          ),
+          requestResult<unknown>(meta.get('schema')),
+          requestResult<unknown>(meta.get('totals')),
+        ])
+        const valid = validateMetadataSnapshot(records, schema, totals)
+        if (!valid.ok) return valid
+        const nodes: FileSystemNode[] = []
+        for (const raw of records) {
+          const node = decodeNode(raw)
+          if (!node.ok) return node
+          nodes.push(node.value)
+        }
+        return { ok: true, value: Object.freeze(nodes) }
+      }),
     getAncestors: (id) =>
       read(connection, [STORES.nodes], async (transaction) => {
         const query = createTransactionReader(transaction)

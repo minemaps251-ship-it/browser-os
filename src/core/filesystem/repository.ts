@@ -14,6 +14,8 @@ import type {
 
 /** Each operation observes one committed tree, including the entire path traversal. */
 export interface VfsReadRepository {
+  /** One committed metadata snapshot, without reading document contents. */
+  listMetadata(): Promise<VfsResult<readonly FileSystemNode[]>>
   readDocument(id: NodeId): Promise<VfsResult<DocumentRead>>
   getAncestors(id: NodeId): Promise<VfsResult<readonly FileSystemNode[]>>
   getNode(id: NodeId): Promise<VfsResult<FileSystemNode>>

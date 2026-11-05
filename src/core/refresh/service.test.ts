@@ -1,3 +1,7 @@
+import {
+  createMemoryPreferenceRepository,
+  createPreferenceService,
+} from '../preferences/service'
 import { describe, expect, it, vi } from 'vitest'
 import { createRefreshService } from './service'
 import { createSettingsService } from '../settings/service'
@@ -8,11 +12,108 @@ function fixture() {
   const repository = createMemorySettingsRepository()
   const read = vi.spyOn(repository, 'readTheme')
   const settings = createSettingsService(repository)
+  const preferenceRepository = createMemoryPreferenceRepository()
+  const preferences = createPreferenceService(preferenceRepository)
   const validate = vi.fn(async () => ({ ok: true }))
-  const refresh = createRefreshService({ settings, validate })
-  return { repository, read, settings, validate, refresh }
+  const refresh = createRefreshService({ settings, validate, preferences })
+  return {
+    repository,
+    read,
+    settings,
+    validate,
+    refresh,
+    preferences,
+    preferenceRepository,
+  }
 }
 describe('workspace refresh', () => {
+  it('re-reads committed shell preferences from another service', async () => {
+    const f = fixture()
+    await f.preferences.load()
+    const other = createPreferenceService(f.preferenceRepository)
+    await other.update({ wallpaper: 'cool', reduceMotion: true })
+    expect(f.preferences.getSnapshot().value.wallpaper).toBe('warm')
+    await f.refresh.request()
+    expect(f.preferences.getSnapshot().value).toMatchObject({
+      wallpaper: 'cool',
+      reduceMotion: true,
+    })
+    expect(f.refresh.getSnapshot()).toMatchObject({ revision: 1, error: null })
+    f.refresh.dispose()
+    f.settings.dispose()
+    f.preferences.dispose()
+    other.dispose()
+  })
+  it('waits for a local preference patch before validating and reloading', async () => {
+    const f = fixture()
+    const patch = f.preferenceRepository.patch
+    let finish!: () => void
+    vi.spyOn(f.preferenceRepository, 'patch').mockImplementationOnce(
+      (value) =>
+        new Promise((resolve) => {
+          finish = () => {
+            void patch(value).then(resolve)
+          }
+        }),
+    )
+    const preferenceRead = vi.spyOn(f.preferenceRepository, 'read')
+    const saving = f.preferences.update({ wallpaper: 'cool' })
+    const updating = f.refresh.request()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(f.validate).not.toHaveBeenCalled()
+    expect(preferenceRead).not.toHaveBeenCalled()
+    finish()
+    await saving
+    await updating
+    expect(f.preferences.getSnapshot().value.wallpaper).toBe('cool')
+    expect(preferenceRead).toHaveBeenCalledOnce()
+    expect(f.refresh.getSnapshot().error).toBeNull()
+    f.refresh.dispose()
+    f.settings.dispose()
+    f.preferences.dispose()
+  })
+  it('retains the last shell preferences and reports a failed read without announcing success', async () => {
+    const f = fixture()
+    await f.preferences.update({ wallpaper: 'cool' })
+    vi.spyOn(f.preferenceRepository, 'read').mockRejectedValueOnce(
+      new Error('Read failed'),
+    )
+    await f.refresh.request()
+    expect(f.preferences.getSnapshot().value.wallpaper).toBe('cool')
+    expect(f.refresh.getSnapshot()).toMatchObject({
+      revision: 0,
+      refreshing: false,
+      error: expect.any(String),
+    })
+    await f.refresh.request()
+    expect(f.refresh.getSnapshot()).toMatchObject({ revision: 1, error: null })
+    f.refresh.dispose()
+    f.settings.dispose()
+    f.preferences.dispose()
+  })
+  it('cancels a refresh waiting for a preference patch on disposal', async () => {
+    const f = fixture()
+    let finish!: () => void
+    vi.spyOn(f.preferenceRepository, 'patch').mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve(f.preferences.getSnapshot().value)
+        }),
+    )
+    const saving = f.preferences.update({ wallpaper: 'cool' })
+    const updating = f.refresh.request()
+    await Promise.resolve()
+    await Promise.resolve()
+    f.refresh.dispose()
+    await updating
+    expect(f.validate).not.toHaveBeenCalled()
+    expect(f.refresh.getSnapshot().revision).toBe(0)
+    finish()
+    await saving
+    f.settings.dispose()
+    f.preferences.dispose()
+  })
   it('re-reads committed settings and emits an immutable invalidation revision', async () => {
     const f = fixture()
     await f.repository.writeTheme('dark')

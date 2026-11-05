@@ -1,3 +1,7 @@
+import {
+  createMemoryPreferenceRepository,
+  createPreferenceService,
+} from '../../core/preferences/service'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
@@ -20,6 +24,7 @@ it('supports keyboard Refresh, disables the theme during reads, and announces su
   const settings = createSettingsService(repository)
   const refresh = createRefreshService({
     settings,
+    preferences: createPreferenceService(createMemoryPreferenceRepository()),
     validate: async () => ({ ok: true }),
   })
   const request = vi.spyOn(refresh, 'request')
@@ -56,7 +61,11 @@ it('shows an update error and permits retry without a false success message', as
     .fn()
     .mockResolvedValueOnce({ ok: false })
     .mockResolvedValue({ ok: true })
-  const refresh = createRefreshService({ settings, validate })
+  const refresh = createRefreshService({
+    settings,
+    validate,
+    preferences: createPreferenceService(createMemoryPreferenceRepository()),
+  })
   render(<RefreshControl refresh={refresh} />)
   const user = userEvent.setup()
   const button = screen.getByRole('button', { name: 'Refresh workspace' })

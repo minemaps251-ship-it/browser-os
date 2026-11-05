@@ -1,3 +1,7 @@
+import {
+  createMemoryPreferenceRepository,
+  createPreferenceService,
+} from '../core/preferences/service'
 import { expect, it, vi } from 'vitest'
 import { bindRefreshVisibility } from './refreshVisibility'
 import { createRefreshService } from '../core/refresh/service'
@@ -8,6 +12,7 @@ it('refreshes only on visibility becoming visible and removes its listener', () 
   const settings = createSettingsService(createMemorySettingsRepository())
   const refresh = createRefreshService({
     settings,
+    preferences: createPreferenceService(createMemoryPreferenceRepository()),
     validate: async () => ({ ok: true }),
   })
   const request = vi.spyOn(refresh, 'request').mockResolvedValue()

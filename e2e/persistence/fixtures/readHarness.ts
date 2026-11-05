@@ -122,6 +122,7 @@ async function observe(
   docs: NodeId,
 ) {
   const results: VfsResult<unknown>[] = [
+    await query.listMetadata(),
     await query.stat(file),
     await query.readFile(file),
     await query.listDirectory(folder),
@@ -195,6 +196,7 @@ const readSpike = {
         createIndexedDbReadRepository(connection),
       )
       return {
+        metadata: await query.listMetadata(),
         document: await query.readFile(file),
         path: await query.pathOf(file),
         audit: await validateStoredMetadata(connection),
@@ -243,6 +245,7 @@ const readSpike = {
       await done
       const before = await snapshot(connection)
       const result = {
+        metadata: await query.listMetadata(),
         document: await query.readFile(file),
         stat: await query.stat(file),
         listing: await query.listDirectory(folder),
@@ -265,6 +268,7 @@ const readSpike = {
     )
     connection.close()
     return {
+      metadata: await query.listMetadata(),
       node: await query.stat(ROOT_NODE_ID),
       audit: await validateStoredMetadata(connection),
     }

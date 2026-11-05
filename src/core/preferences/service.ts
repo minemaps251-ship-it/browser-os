@@ -14,7 +14,10 @@ export const defaultPreferences: ShellPreferences = Object.freeze({
 })
 export interface PreferenceRepository {
   read(): Promise<ShellPreferences>
-  write(value: ShellPreferences): Promise<void>
+  /** Merge with the latest committed record atomically, not a caller's snapshot. */
+  patch(value: Partial<ShellPreferences>): Promise<ShellPreferences>
+  /** Explicit recovery may replace an invalid record. */
+  reset(): Promise<ShellPreferences>
 }
 export function decodePreferences(value: unknown): ShellPreferences {
   if (value === undefined) return defaultPreferences
@@ -51,8 +54,13 @@ export function createMemoryPreferenceRepository(): PreferenceRepository {
   let value = defaultPreferences
   return {
     read: async () => value,
-    write: async (next) => {
-      value = decodePreferences(next)
+    patch: async (patch) => {
+      value = decodePreferences({ ...value, ...patch })
+      return value
+    },
+    reset: async () => {
+      value = defaultPreferences
+      return value
     },
   }
 }
@@ -65,6 +73,7 @@ export function createPreferenceService(repository: PreferenceRepository) {
   }
   let disposed = false
   const listeners = new Set<() => void>()
+  const idleWaiters = new Set<() => void>()
   const publish = (next: typeof snapshot) => {
     if (!disposed) {
       snapshot = next
@@ -90,10 +99,25 @@ export function createPreferenceService(repository: PreferenceRepository) {
             : 'Desktop preferences could not be saved.',
       })
       return false
+    } finally {
+      for (const resolve of idleWaiters) resolve()
     }
   }
   return {
     getSnapshot: () => snapshot,
+    whenIdle: (signal?: AbortSignal) => {
+      if (!snapshot.busy || disposed || signal?.aborted)
+        return Promise.resolve()
+      return new Promise<void>((resolve) => {
+        const complete = () => {
+          idleWaiters.delete(complete)
+          signal?.removeEventListener('abort', complete)
+          resolve()
+        }
+        idleWaiters.add(complete)
+        signal?.addEventListener('abort', complete, { once: true })
+      })
+    },
     subscribe: (listener: () => void) => {
       listeners.add(listener)
       return () => {
@@ -102,14 +126,13 @@ export function createPreferenceService(repository: PreferenceRepository) {
     },
     load: () => perform(repository.read),
     update: (patch: Partial<ShellPreferences>) =>
-      perform(async () => {
-        const next = decodePreferences({ ...snapshot.value, ...patch })
-        await repository.write(next)
-        return next
-      }),
+      perform(() => repository.patch(patch)),
+    reset: () => perform(repository.reset),
     dispose: () => {
       disposed = true
       listeners.clear()
+      for (const resolve of idleWaiters) resolve()
     },
   }
 }
+export type PreferenceService = ReturnType<typeof createPreferenceService>

@@ -463,6 +463,10 @@ export function createMemoryVfsRepository(options: {
       : failure('NOT_FOUND', 'Node does not exist.', id)
   }
   const repository: MemoryVfsRepository = {
+    listMetadata: async () => ({
+      ok: true,
+      value: Object.freeze([...state.nodes.values()]),
+    }),
     snapshot: () =>
       Object.freeze({
         nodes: Object.freeze([...state.nodes.values()]),

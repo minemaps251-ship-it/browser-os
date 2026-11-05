@@ -1,4 +1,5 @@
 import { MenuBar } from './MenuBar'
+import { SearchControl } from '../search/SearchControl'
 import { useDesktopPreferences } from './useDesktopPreferences'
 import { useShellShortcuts } from '../commands/useShellShortcuts'
 import { PopupMenu, type MenuAnchor } from '../menu/PopupMenu'
@@ -45,6 +46,7 @@ export function DesktopShell() {
       <header className={styles.header}>
         <MenuBar />
         <div className={styles.systemControls}>
+          <SearchControl />
           <RefreshControl refresh={runtime.refresh} />
           <ThemeControl settings={runtime.settings} />
           <DesktopClock />

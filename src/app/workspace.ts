@@ -51,6 +51,7 @@ export function persistentWorkspace(connection: DatabaseConnection): Workspace {
   )
   const refresh = createRefreshService({
     settings,
+    preferences,
     validate: () => validateStoredMetadata(connection),
   })
   return {
@@ -89,6 +90,7 @@ export function temporaryWorkspace(): Workspace {
   )
   const refresh = createRefreshService({
     settings,
+    preferences,
     validate: async () => ({ ok: true }),
   })
   return {

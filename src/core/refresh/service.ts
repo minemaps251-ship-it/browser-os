@@ -1,4 +1,5 @@
 import type { SettingsService } from '../settings/service'
+import type { PreferenceService } from '../preferences/service'
 export interface RefreshSnapshot {
   readonly refreshing: boolean
   readonly revision: number
@@ -6,6 +7,7 @@ export interface RefreshSnapshot {
 }
 export function createRefreshService(dependencies: {
   settings: SettingsService
+  preferences: PreferenceService
   validate: () => Promise<{ readonly ok: boolean }>
   onListenerError?: (error: unknown) => void
 }) {
@@ -42,6 +44,7 @@ export function createRefreshService(dependencies: {
       publish({ ...snapshot, refreshing: true, error: null })
       try {
         await dependencies.settings.whenIdle(lifetime.signal)
+        await dependencies.preferences.whenIdle(lifetime.signal)
         if (disposed) break
         const valid = await dependencies.validate()
         if (disposed) break
@@ -54,6 +57,18 @@ export function createRefreshService(dependencies: {
         } while (!loaded?.ok && loaded?.error.code === 'BUSY')
         if (disposed) break
         if (!loaded?.ok) throw new Error('Settings unavailable')
+        let preferencesLoaded
+        do {
+          await dependencies.preferences.whenIdle(lifetime.signal)
+          if (disposed) break
+          preferencesLoaded = await dependencies.preferences.load()
+        } while (
+          !preferencesLoaded &&
+          dependencies.preferences.getSnapshot().busy
+        )
+        if (disposed) break
+        if (!preferencesLoaded)
+          throw new Error('Desktop preferences unavailable')
         publish({
           refreshing: true,
           revision: snapshot.revision + 1,
