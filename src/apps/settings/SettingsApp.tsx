@@ -1,3 +1,4 @@
+import { AppIcon } from '../../ui/AppIcon'
 import { DesktopSettings } from './DesktopSettings'
 import { useId } from 'react'
 import { WorkspaceExport } from './WorkspaceExport'
@@ -20,6 +21,15 @@ export default function SettingsApp() {
     error = useId()
   return (
     <div className={styles.app}>
+      <header className={styles.heading}>
+        <span className={styles.settingsIcon}>
+          <AppIcon appId="settings" />
+        </span>
+        <div>
+          <h2>System Settings</h2>
+          <p>Make this workspace your own.</p>
+        </div>
+      </header>
       <fieldset
         aria-disabled={busy}
         aria-busy={busy}
@@ -56,6 +66,14 @@ export default function SettingsApp() {
                   if (!busy) selectTheme(theme.value)
                 }}
               />
+              <span
+                className={styles.themePreview}
+                data-preview={theme.value}
+                aria-hidden="true"
+              >
+                <i />
+                <i />
+              </span>
               {theme.label}
             </label>
           ))}

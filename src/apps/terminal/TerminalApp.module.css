@@ -86,3 +86,35 @@
 .app > button:hover:not(:disabled) {
   background: var(--surface-hover);
 }
+
+.output {
+  background: #172335;
+  color: #dce8f8;
+  border-color: #34445f;
+  border-radius: 10px;
+  padding: 16px;
+  line-height: 1.65;
+}
+.command {
+  color: #9dc8ff;
+}
+.output .error {
+  color: #ffb8ae;
+}
+.controls input {
+  border-color: var(--line);
+}
+.help {
+  color: var(--muted);
+  font-size: 11px;
+}
+@media (forced-colors: active) {
+  .output {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .command,
+  .output .error {
+    color: CanvasText;
+  }
+}

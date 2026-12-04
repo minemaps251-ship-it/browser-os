@@ -22,6 +22,7 @@ editor resources and reading a consistent snapshot for export.
 [Light desktop](assets/screenshots/desktop-light.png) ·
 [Dark desktop](assets/screenshots/desktop-dark.png) ·
 [Getting started](assets/screenshots/about-light.png) ·
+[Window overview](assets/screenshots/overview-dark.png) ·
 [Saved-data export](assets/screenshots/export-dark.png)
 
 </details>
@@ -44,19 +45,32 @@ another workspace.
 | Area        | Behavior                                                                                                               |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Desktop     | Dock, app shortcuts, light/dark/system appearance, clock and workspace refresh                                         |
-| Windows     | Pointer and keyboard move/resize, minimize, maximize/restore, menus and focus return                                   |
+| Windows     | Move/resize, tiling, overview, recent-window switching, reversible Show Desktop and focus return                       |
 | Files       | Browse, create, rename, move, copy and delete; upload UTF-8 text files, download saved copies; open in Notes or Editor |
 | Notes       | Explicit Save/Save As, dirty-close protection, conflicts and recovery of deleted documents through Save As             |
 | Code Editor | Lazy CodeMirror, JS/TS/JSX/TSX highlighting, up to 20 tabs, find/replace, undo/redo and per-tab selection/history      |
 | Terminal    | `pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `echo`, `clear`, `cp`, `mv`, `rm`, `help`; bounded output and history      |
 | Settings    | Committed appearance preference, storage-mode information and versioned saved-data JSON export                         |
-| Recovery    | Classified storage errors, retry, user-selected temporary mode and isolated application render failures                |
+| Recovery    | Storage retry, temporary mode, isolated app failures and separate recovery drafts for Notes and all Editor tabs        |
 
 Use **Search** in the top bar to find saved files by name, launch applications,
 or run available actions from the application focused when search opens. File
 results show their paths; use ↑/↓ and Enter to open, or Escape to close. Search
 uses metadata only. Changes from another browser tab follow the existing workspace
 Refresh and visibility refresh behavior.
+
+Use **Windows** in the top bar to see every open window, including minimized ones.
+The overview shows lightweight layout cards without creating extra app instances.
+Choose with arrow keys and Enter, or click a card. **Show desktop** hides the visible
+window group; **Restore windows** returns that group, its stacking order and focus.
+Previously minimized windows stay minimized. Opening or restoring a window starts
+a new task and clears the previous group. Shortcuts: **Ctrl+Alt+O** for overview,
+**Ctrl+Alt+D** for desktop, **Ctrl+Alt+`** for the most recent other window.
+Native dialogs and IME take priority; browser/OS shortcuts may take precedence.
+
+The desktop uses shared SVG app icons, a blue accent, light/dark surfaces and two
+layered wallpapers. Files has Home/Workspace locations and an item count; application
+toolbars, document controls and Settings share the same visual foundations.
 
 In Files, use **Upload** to bring one UTF-8 `.txt`, `.md`, `.js`, `.ts` or
 `.json` file into the current folder (up to 1 MiB, within the workspace quotas).
@@ -70,6 +84,16 @@ Notes is the default text-file handler. Files also offers **Open in Code Editor*
 The editor preserves LF/CRLF/CR; mixed line endings require explicit conversion
 before editing. Terminal handles its own commands and literal text, without shell
 operators, expansion or arbitrary code execution.
+
+Unsaved Notes and Code Editor text is written to separate recovery drafts at
+500 ms intervals while editing. The document reports when the latest draft has
+committed and offers retry after a storage failure; **Save** still commits the
+actual file. After a reload, choose **Review saved drafts**, inspect the draft
+alongside its saved source, and use **Save recovered copy…** to create a new file.
+Recovery keeps the source file and original draft. Delete an unwanted draft with
+explicit confirmation. Drafts from another browser tab may appear; deletion checks
+the selected revision to protect newer edits. Saving or finally discarding an open
+document clears its own draft; cancelling a window close keeps every tab's draft.
 
 ## A short walkthrough
 
@@ -105,11 +129,11 @@ Run these sequentially: preview suites share the build directory and server port
 On Linux, use Playwright's `install --with-deps` to install system libraries too.
 See [CONTRIBUTING](CONTRIBUTING.md) for CI, reports and setup details.
 
-The current local feature validation passes 614 unit/integration tests, 125 Chromium
-scenarios, 16 native IndexedDB metadata/read checks and 60 Firefox/WebKit smoke
+The current local feature validation passes 627 unit/integration tests, 132 Chromium
+scenarios, two native IndexedDB draft repository checks and 74 Firefox/WebKit smoke
 scenarios. The separate full persistence suite remains available through
 `npm run test:persistence`.
-GitHub Actions runs quality and browser jobs. The [hosted run for the deployed commit](https://github.com/minemaps251-ship-it/browser-os/actions/runs/37501336075)
+GitHub Actions runs quality and browser jobs. The [hosted run for the last pushed commit](https://github.com/minemaps251-ship-it/browser-os/actions/runs/47347734409)
 passed quality, Chromium, native persistence and Firefox/WebKit smoke. New changes
 still need their own hosted run after pushing. Playwright WebKit coverage does not establish full Safari/iOS support.
 
@@ -126,8 +150,12 @@ speed thresholds and does not certify the absence of all memory leaks.
   remain unchanged until prepared again; there is no restore/import UI.
 - Saved data is origin-local. There is no backend synchronization or account system;
   browser eviction/site-data clearing can remove it. Temporary mode is lost on reload.
-- Open tabs, undo history and unsaved drafts do not survive reload or tab termination.
-  Before-unload protection is best effort.
+- Recovery stores up to 50 drafts, 1 MiB per draft and 10 MiB total UTF-8 text,
+  independently of VFS quotas. Only the latest committed draft can be recovered;
+  edits since that commit may be lost. Temporary-mode drafts are lost on reload,
+  and workspace JSON export excludes drafts.
+- Open tabs and undo history do not survive reload or tab termination.
+  Before-unload protection and final visibility-triggered draft writes are best effort.
 - Keyboard, focus, reduced motion, selected contrast and forced-color paths have
   automated checks. Manual VoiceOver, actual 200% browser zoom, OS IME and hardware
   touch validation remain open; no WCAG-compliance claim is made.

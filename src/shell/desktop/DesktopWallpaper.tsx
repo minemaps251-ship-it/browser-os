@@ -1,6 +1,8 @@
+import { useId } from 'react'
 import styles from './DesktopWallpaper.module.css'
 
 export function DesktopWallpaper() {
+  const id = useId()
   return (
     <svg
       className={styles.wallpaper}
@@ -9,22 +11,48 @@ export function DesktopWallpaper() {
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="1600" height="1000" fill="var(--wallpaper-base)" />
+      <defs>
+        <linearGradient id={`${id}-sky`} x2="0.8" y2="1">
+          <stop stopColor="var(--wallpaper-base)" />
+          <stop offset="1" stopColor="var(--wallpaper-rear)" />
+        </linearGradient>
+        <linearGradient id={`${id}-middle`} x2="0.7" y2="1">
+          <stop stopColor="var(--wallpaper-middle)" />
+          <stop offset="1" stopColor="var(--wallpaper-front)" />
+        </linearGradient>
+        <linearGradient id={`${id}-front`} x2="1" y2="1">
+          <stop stopColor="var(--wallpaper-front)" />
+          <stop offset="1" stopColor="var(--wallpaper-edge)" />
+        </linearGradient>
+        <radialGradient id={`${id}-light`}>
+          <stop stopColor="#fff" stopOpacity=".42" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="1600" height="1000" fill={`url(#${id}-sky)`} />
+      <ellipse cx="370" cy="180" rx="760" ry="650" fill={`url(#${id}-light)`} />
       <path
-        d="M-250 1000C-70 640 150 520 440 590S790 550 810 340 1050 0 1450-180L1900 1000Z"
+        d="M-200 930C180 260 500 780 890 310S1440-80 1850 340V1100H-200Z"
         fill="var(--wallpaper-rear)"
       />
       <path
-        d="M-200 1050C60 600 320 860 610 700S860 440 1090 370 1490 400 1820 40L1820 1050Z"
-        fill="var(--wallpaper-middle)"
+        d="M-200 1020C110 470 440 910 820 530S1390 60 1810 500V1100H-200Z"
+        fill={`url(#${id}-middle)`}
       />
       <path
-        d="M-120 1090C250 670 470 1080 850 770S1250 780 1690 430L1700 1100Z"
-        fill="var(--wallpaper-front)"
+        d="M-160 1080C210 600 490 1080 920 690S1450 430 1770 610V1100H-160Z"
+        fill={`url(#${id}-front)`}
       />
       <path
-        d="M-80 1050C260 860 570 1100 900 940S1380 840 1680 670L1680 1100Z"
+        d="M-100 1100C260 870 590 1110 1010 860S1470 720 1770 820V1100Z"
         fill="var(--wallpaper-edge)"
+      />
+      <path
+        d="M-200 1020C110 470 440 910 820 530S1390 60 1810 500"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity=".15"
+        strokeWidth="1.5"
       />
     </svg>
   )

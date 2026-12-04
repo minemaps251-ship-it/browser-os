@@ -85,3 +85,129 @@
   opacity: 0.65;
   cursor: wait;
 }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 6px;
+}
+.heading h2 {
+  font-size: 23px;
+  letter-spacing: -0.7px;
+  margin: 0 0 5px;
+}
+.heading p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 12px;
+}
+.settingsIcon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.app > section,
+.appearance {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0;
+  background: var(--surface-subtle);
+}
+.app > section h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+.app > section p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+.appearance legend {
+  padding: 0 6px;
+}
+.option {
+  flex: 1 1 82px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px;
+  background: var(--surface);
+}
+.option input {
+  margin: 0;
+}
+.themePreview {
+  flex-basis: 100%;
+  order: -1;
+  height: 48px;
+  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(140deg, #c8d6ed, #7194cc);
+}
+.themePreview i {
+  position: absolute;
+  width: 62%;
+  height: 32px;
+  border-radius: 4px;
+  background: #f7f9ff;
+  bottom: -3px;
+  left: 18%;
+  box-shadow: 0 2px 6px #0002;
+  border-top: 6px solid #e1e7f2;
+}
+.themePreview[data-preview='dark'] {
+  background: linear-gradient(140deg, #3c5378, #182f52);
+}
+.themePreview[data-preview='dark'] i {
+  background: #29374d;
+  border-color: #44536d;
+}
+.themePreview[data-preview='system'] {
+  background: linear-gradient(90deg, #c8d6ed 50%, #293f63 50%);
+}
+.themePreview[data-preview='system'] i {
+  background: linear-gradient(90deg, #f7f9ff 50%, #29374d 50%);
+}
+.app > section > label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+}
+.app select {
+  min-height: var(--control-height);
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-small);
+  color: var(--text);
+  background: var(--surface);
+}
+.app fieldset:not(.appearance) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 16px 0;
+}
+.app fieldset:not(.appearance) label {
+  padding: 5px 0;
+}
+@media (max-width: 600px) {
+  .app > section,
+  .appearance {
+    padding: 12px;
+  }
+  .heading h2 {
+    font-size: 21px;
+  }
+}

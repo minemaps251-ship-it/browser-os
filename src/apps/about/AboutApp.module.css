@@ -40,3 +40,39 @@
     gap: 10px;
   }
 }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.logo {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+.facts {
+  gap: 10px;
+}
+.facts > div {
+  background: var(--surface-subtle);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.content h2 {
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+@media (max-width: 600px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+  .facts > div {
+    padding: 10px;
+  }
+  .content h2 {
+    font-size: 26px;
+  }
+}

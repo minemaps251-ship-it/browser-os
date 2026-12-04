@@ -1,3 +1,6 @@
+import { createDraftTracker, NO_DRAFT } from '../../core/drafts/tracker'
+import type { DraftService } from '../../core/drafts/service'
+import type { DraftInput } from '../../core/drafts/types'
 import type { VirtualFileSystem } from '../../core/filesystem/service'
 import type {
   DocumentRead,
@@ -55,6 +58,7 @@ export function createTextDocumentSession(
   refresh: Pick<RefreshService, 'subscribe' | 'getSnapshot'>,
   fileId: NodeId | null,
   onFileBound: (id: NodeId) => void = () => {},
+  recoveryOptions?: { drafts: DraftService; app: DraftInput['app'] },
 ) {
   let snapshot: TextDocumentSnapshot = Object.freeze({
     ...(fileId
@@ -329,7 +333,8 @@ export function createTextDocumentSession(
     publish({ ...snapshot, saving: true, notice: null })
     return operation
   }
-  return {
+  let recovery: ReturnType<typeof createDraftTracker> | undefined
+  const session = {
     getSnapshot: () => snapshot,
     subscribe: (listener: () => void) => {
       listeners.add(listener)
@@ -411,9 +416,14 @@ export function createTextDocumentSession(
           void reload()
         }
       })
+      recovery?.start()
       void reload()
     },
     stop: () => {
+      if (!running) return
+      recovery?.stop(
+        approvedCloseVersion === editVersion && !pendingSave && !pendingCreate,
+      )
       running = false
       ++generation
       ++lifetime
@@ -427,5 +437,18 @@ export function createTextDocumentSession(
       offVfs = undefined
       offRefresh = undefined
     },
+  }
+  if (recoveryOptions)
+    recovery = createDraftTracker(
+      recoveryOptions.drafts,
+      recoveryOptions.app,
+      session,
+    )
+  return {
+    ...session,
+    getRecoverySnapshot: () => recovery?.getSnapshot() ?? NO_DRAFT,
+    subscribeRecovery: (listener: () => void) =>
+      recovery?.subscribe(listener) ?? (() => {}),
+    retryRecovery: () => recovery?.retry(),
   }
 }

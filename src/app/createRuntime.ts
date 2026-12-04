@@ -66,6 +66,7 @@ export function createBrowserRuntime(
   return {
     ...runtime,
     commands,
+    drafts: workspace.drafts,
     preferences: workspace.preferences,
     vfs: workspace.vfs,
     settings: workspace.settings,

@@ -1,3 +1,4 @@
+import type { DraftService } from '../../core/drafts/service'
 import type { NodeId } from '../../core/filesystem/types'
 import type { VirtualFileSystem } from '../../core/filesystem/service'
 import type { RefreshService } from '../../core/refresh/service'
@@ -24,6 +25,7 @@ export function createEditorWorkspace(
   vfs: VirtualFileSystem,
   refresh: RefreshService,
   initialFile: NodeId | null,
+  drafts?: DraftService,
 ) {
   type Entry = {
     id: string
@@ -75,10 +77,16 @@ export function createEditorWorkspace(
     const entry: Entry = {
       id: `document-${++nextId}`,
       fileId,
-      session: createTextDocumentSession(vfs, refresh, fileId, (id) => {
-        entry.fileId = id
-        publish()
-      }),
+      session: createTextDocumentSession(
+        vfs,
+        refresh,
+        fileId,
+        (id) => {
+          entry.fileId = id
+          publish()
+        },
+        drafts ? { drafts, app: 'editor' } : undefined,
+      ),
     }
     entries.push(entry)
     activeId = entry.id

@@ -61,6 +61,13 @@ try {
     await expect(page.locator('html')).toHaveAttribute('data-theme', value)
   }
   async function screenshot(name) {
+    // Let style/layout and composited scroll surfaces paint after a theme change.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    )
     await page.screenshot({
       path: `${output}/${name}.png`,
       animations: 'disabled',
@@ -117,22 +124,21 @@ try {
   }
   async function resizeHeight(frame, name, target) {
     const height = (await frame.boundingBox()).height
-    const menu = frame.getByRole('button', {
-      name: `Window actions for ${name}`,
-      exact: true,
-    })
-    await menu.focus()
-    await menu.press('Enter')
-    await frame
-      .getByRole('menuitem', { name: 'Resize window', exact: true })
-      .click()
+    await frame.focus()
+    await frame.press('Control+Alt+KeyR')
     const dialog = page.getByRole('dialog', {
       name: `Resize ${name}`,
       exact: true,
     })
     await expect(dialog).toBeVisible()
-    for (let step = 0; step < Math.round((height - target) / 10); step++)
-      await dialog.getByRole('button', { name: 'Shorter', exact: true }).click()
+    const steps = Math.round((target - height) / 10)
+    for (let step = 0; step < Math.abs(steps); step++)
+      await dialog
+        .getByRole('button', {
+          name: steps > 0 ? 'Taller' : 'Shorter',
+          exact: true,
+        })
+        .click()
     await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
     await expect(dialog).toHaveCount(0)
   }
@@ -142,6 +148,7 @@ try {
   await screenshot('desktop-dark')
   await theme('light')
   const about = await open('About BrowserOS')
+  await resizeHeight(about, 'About BrowserOS', 560)
   await screenshot('about-light')
   await close(about, 'About BrowserOS')
   const notes = await open('Notes')
@@ -191,7 +198,16 @@ try {
   await theme('light')
   await screenshot('workspace-light')
   await theme('dark')
+  await expect(terminal.getByRole('log')).toContainText(
+    'One workspace, several ways to work.',
+  )
   await screenshot('workspace-dark')
+  await page.getByRole('button', { name: 'Windows', exact: true }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Window overview' }),
+  ).toBeVisible()
+  await screenshot('overview-dark')
+  await page.keyboard.press('Escape')
   await close(terminal, 'Terminal')
   await close(files, 'Files')
   await close(editor, 'Code Editor')
@@ -225,7 +241,7 @@ try {
   await screenshot('export-dark')
   if (errors.length) throw new Error(errors.join('\n'))
   console.log(
-    `Captured six real screenshots in ${output}; saved text, reload, Terminal and export verified.`,
+    `Captured seven real screenshots in ${output}; saved text, reload, Terminal and export verified.`,
   )
 } finally {
   try {

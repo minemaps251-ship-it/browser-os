@@ -88,3 +88,24 @@
     border-bottom: 3px solid Highlight;
   }
 }
+
+.toolbar {
+  gap: 6px;
+}
+.tabs {
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+.tabs button {
+  border-color: transparent;
+  background: transparent;
+}
+.tabs button[aria-selected='true'] {
+  background: var(--surface);
+  box-shadow: 0 1px 3px #16233812;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--accent);
+}
+.actions button {
+  border-color: var(--line);
+}

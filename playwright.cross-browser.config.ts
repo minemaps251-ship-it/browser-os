@@ -3,6 +3,13 @@ import desktop from './playwright.config.js'
 
 // Reuse the same critical contracts rather than maintaining weaker browser copies.
 const scenarios = [
+  'overview handles ten windows with keyboard navigation and a minimized draft without extra app instances',
+  'window overview preserves editor history, restores minimized notes and returns focus without duplicating applications',
+  'show desktop returns the original visible group and geometry while leaving previously minimized windows hidden',
+  'compact overview supports keyboard selection, scroll and modal protection in both themes',
+  'Notes persists a separate recovery draft after reload and restores a new copy without replacing the saved file',
+  'inactive Editor tab drafts survive reload and can be inspected and deleted explicitly on a compact viewport',
+  'aborted draft writes report failure, retry commits, and stale deletion cannot erase a newer draft from another tab',
   'search finds an uploaded document without Files, opens it, executes Save and keeps app reuse',
   'search filters locally without content reads and refreshes renamed, moved and deleted results',
   'compact search supports keyboard selection, Escape, IME and app launch after a file-provider error',
@@ -40,6 +47,8 @@ export default defineConfig({
   workers: 2,
   outputDir: 'test-results/cross-browser',
   testMatch: [
+    'window-overview.spec.ts',
+    'draft-recovery.spec.ts',
     'search.spec.ts',
     'text-file-transfer.spec.ts',
     'shell-menus.spec.ts',

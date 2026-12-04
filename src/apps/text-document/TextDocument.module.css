@@ -131,3 +131,46 @@
 .app :global(dialog) button {
   min-height: 44px;
 }
+
+.header {
+  padding: 2px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.title {
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+.actions {
+  padding: 0 0 2px;
+}
+.actions button {
+  border-color: var(--line);
+}
+.actions .primary:not(:disabled) {
+  background: var(--selected-surface);
+  color: var(--selected-text);
+}
+.content {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 0;
+  border: 0;
+}
+.content textarea {
+  border-color: var(--line);
+  border-radius: 9px;
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.recovery {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.app > [role='alert'] {
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--danger-surface);
+}

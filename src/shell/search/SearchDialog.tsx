@@ -1,3 +1,4 @@
+import { AppIcon } from '../../ui/AppIcon'
 import {
   useEffect,
   useId,
@@ -173,6 +174,30 @@ export function SearchDialog({
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => select(result)}
                     >
+                      <div className={styles.resultIcon} aria-hidden="true">
+                        {result.kind === 'app' ? (
+                          <AppIcon
+                            appId={result.appId}
+                            fallback={runtime.registry.get(result.appId)?.icon}
+                          />
+                        ) : (
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                          >
+                            {result.kind === 'file' ? (
+                              <>
+                                <path d="M6 3h8l4 4v14H6z" />
+                                <path d="M10 11h4m-4 4h4" />
+                              </>
+                            ) : (
+                              <path d="m14 3-9 11h6l-1 7 9-11h-6z" />
+                            )}
+                          </svg>
+                        )}
+                      </div>
                       <strong>{result.label}</strong>
                       <span>{result.detail}</span>
                     </div>

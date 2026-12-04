@@ -14,8 +14,10 @@ export function Dialog({
   onKeyDown,
   returnFocus,
   descriptionId,
+  className = '',
 }: {
   returnFocus: RefObject<HTMLButtonElement | null>
+  className?: string
   descriptionId?: string
   label: string
   children: ReactNode
@@ -38,7 +40,7 @@ export function Dialog({
       ref={ref}
       aria-label={label}
       aria-describedby={descriptionId}
-      className={styles.dialog}
+      className={`${styles.dialog} ${className}`}
       onCancel={(event) => {
         event.preventDefault()
         onCancel()

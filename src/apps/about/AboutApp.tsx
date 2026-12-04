@@ -1,9 +1,15 @@
+import { AppIcon } from '../../ui/AppIcon'
 import { StorageHelp } from '../../shared/ui/StorageHelp'
 import styles from './AboutApp.module.css'
 export default function AboutApp() {
   return (
     <div className={styles.content}>
-      <span className={styles.eyebrow}>GET STARTED</span>
+      <div className={styles.brand}>
+        <span className={styles.logo}>
+          <AppIcon appId="about" />
+        </span>
+        <span className={styles.eyebrow}>BROWSEROS · GET STARTED</span>
+      </div>
       <h2>A desktop, built for the browser.</h2>
       <p>
         Open Notes to write a document, then save it with a name. You can find

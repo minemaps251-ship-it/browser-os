@@ -1,0 +1,222 @@
+.dialog {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  max-width: min(800px, calc(100vw - 32px));
+}
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.trigger:hover,
+.trigger[aria-pressed='true'] {
+  background: var(--surface-hover);
+}
+.trigger svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.count {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 5px;
+  background: var(--selected-surface);
+  color: var(--selected-text);
+  font-size: 10px;
+}
+.overview {
+  width: min(720px, calc(100vw - 80px));
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.heading h2 {
+  font-size: 25px;
+  letter-spacing: -0.7px;
+  margin: 3px 0;
+}
+.eyebrow {
+  color: var(--muted);
+  font-size: 10px !important;
+  font-weight: 650;
+  letter-spacing: 1.5px;
+  margin: 0;
+}
+.help {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.grid .card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border-radius: 12px;
+  text-align: left;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+}
+.card:hover {
+  background: var(--surface-hover);
+}
+.grid .card[aria-current='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 130px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: linear-gradient(
+    145deg,
+    var(--wallpaper-rear),
+    var(--wallpaper-middle)
+  );
+  padding: 15px;
+}
+.preview[data-minimized='true'] {
+  opacity: 0.65;
+}
+.miniWindow {
+  width: 88%;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 4px 10px #0003;
+}
+.miniBar {
+  height: 19px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  background: var(--window-titlebar);
+  border-bottom: 1px solid var(--line);
+}
+.miniBar i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--window-close);
+}
+.miniBar i:nth-child(2) {
+  background: var(--window-minimize);
+}
+.miniBar i:nth-child(3) {
+  background: var(--window-maximize);
+}
+.miniBar span {
+  font-size: 6px;
+  margin: auto;
+}
+.miniBody {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+.previewIcon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.lines {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+.lines i {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.lines i:last-child {
+  width: 65%;
+}
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 3px 4px;
+  width: 100%;
+}
+.smallIcon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 600;
+}
+.title small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.empty {
+  text-align: center;
+  padding: 28px 12px;
+  color: var(--muted);
+}
+@media (max-width: 1200px) {
+  .desktopTrigger span {
+    display: none;
+  }
+}
+@media (max-width: 600px), (pointer: coarse) {
+  .trigger {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .trigger > span {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (forced-colors: active) {
+  .grid .card[aria-current='true'] {
+    outline: 2px solid Highlight;
+  }
+  .preview {
+    border: 1px solid CanvasText;
+  }
+}

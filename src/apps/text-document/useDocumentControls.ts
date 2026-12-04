@@ -31,6 +31,10 @@ export function useDocumentControls(
     [onModalChange],
   )
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot)
+  const recovery = useSyncExternalStore(
+    session.subscribeRecovery,
+    session.getRecoverySnapshot,
+  )
   const needsWarning =
     snapshot.status === 'ready' && (snapshot.dirty || snapshot.saving)
   useUnsavedWarning(warnOnExit && needsWarning)
@@ -40,6 +44,8 @@ export function useDocumentControls(
   }
   return {
     snapshot,
+    recovery,
+    retryRecovery: session.retryRecovery,
     onCompositionStart: () => {
       composing.current = true
     },

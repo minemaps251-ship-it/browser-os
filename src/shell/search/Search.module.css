@@ -68,3 +68,50 @@
     outline: 2px solid Highlight;
   }
 }
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+}
+.trigger:hover {
+  background: var(--surface-hover);
+}
+@media (max-width: 600px), (pointer: coarse) {
+  .trigger {
+    min-height: 44px;
+  }
+}
+
+.option {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+}
+.resultIcon {
+  width: 30px;
+  height: 30px;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  color: var(--accent);
+}
+.resultIcon svg {
+  width: 100%;
+  height: 100%;
+}
+.option strong,
+.option > span {
+  grid-column: 2;
+}
+.option strong {
+  font-size: 13px;
+}
+.option > span {
+  margin-top: 3px;
+}

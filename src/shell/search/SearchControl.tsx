@@ -80,6 +80,22 @@ export function SearchControl() {
         disabled={action !== null}
         onClick={open}
       >
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <circle
+            cx="8.5"
+            cy="8.5"
+            r="5.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          />
+          <path
+            d="m13 13 4 4"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </svg>
         Search
       </button>
       {action && (

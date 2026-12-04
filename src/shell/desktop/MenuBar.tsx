@@ -157,6 +157,10 @@ function ActiveMenuBar() {
             <dd>New document or editor tab</dd>
             <dt>Ctrl + Alt + M / R</dt>
             <dd>Move / resize the active window with arrow keys</dd>
+            <dt>Ctrl + Alt + O / D</dt>
+            <dd>Window overview / show or restore desktop</dd>
+            <dt>Ctrl + Alt + `</dt>
+            <dd>Switch to the most recent other window</dd>
             <dt>Escape</dt>
             <dd>Dismiss a menu or cancel a window gesture</dd>
           </dl>

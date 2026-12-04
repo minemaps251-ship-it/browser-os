@@ -1,3 +1,4 @@
+import { AppIcon } from '../../ui/AppIcon'
 import { pinnedApps } from '../../core/preferences/dock'
 import { PopupMenu } from '../menu/PopupMenu'
 import { useDockMenu } from './useDockMenu'
@@ -229,7 +230,10 @@ function DockButton({
         }}
       >
         <span className={styles.icon} aria-hidden="true">
-          {icon}
+          <AppIcon
+            appId={appId}
+            fallback={typeof icon === 'string' ? icon : undefined}
+          />
         </span>
         {running && <span className={styles.indicator} aria-hidden="true" />}
       </button>

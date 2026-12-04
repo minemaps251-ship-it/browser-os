@@ -295,3 +295,29 @@
     text-align: left;
   }
 }
+
+.titlebar {
+  min-height: 46px;
+  background: linear-gradient(var(--window-titlebar), var(--surface-subtle));
+}
+.frame.focused .titlebar {
+  background: linear-gradient(
+    var(--window-titlebar-active),
+    var(--window-titlebar)
+  );
+}
+.titlebar h2 {
+  font-size: 12px;
+  letter-spacing: 0.1px;
+}
+.content {
+  padding: 18px;
+}
+.frame[data-maximized='true'] {
+  border-radius: 10px;
+}
+@media (max-width: 600px) {
+  .content {
+    padding: 12px;
+  }
+}

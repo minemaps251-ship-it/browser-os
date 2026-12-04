@@ -1,3 +1,4 @@
+import { ROOT_NODE_ID } from '../../core/filesystem/policy'
 import { useAppCommands } from '../../app/useAppCommands'
 import type { AppId } from '../../core/shared/ids'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -467,120 +468,175 @@ export default function FilesApp() {
           }}
         />
       )}
-      <nav className={styles.breadcrumbs} aria-label="Folder path">
-        {snapshot.breadcrumbs.map((crumb) => (
+      <div className={styles.body}>
+        <nav className={styles.sidebar} aria-label="File locations">
+          <span className={styles.sidebarLabel}>Locations</span>
           <button
-            key={crumb.id}
-            disabled={!!renaming}
-            aria-current={
-              crumb.id === snapshot.directoryId ? 'location' : undefined
-            }
-            onClick={() => navigate(crumb.id)}
+            aria-label="Go to home folder"
+            disabled={!commandsAvailable}
+            onClick={() => {
+              focusAfterNavigation.current =
+                runtime.windows.getState().focusedId
+              setSelected(null)
+              setFileNotice(null)
+              void session.home()
+            }}
           >
-            {crumb.name}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z" />
+            </svg>
+            Home
           </button>
-        ))}
-      </nav>
-      <h3 ref={heading} tabIndex={-1} className={styles.heading}>
-        {snapshot.breadcrumbs.at(-1)?.name ?? 'Files'}
-      </h3>
-      {snapshot.status === 'loading' && <p role="status">Loading folder…</p>}
-      {snapshot.status === 'error' && (
-        <div role="alert">
-          <p>{snapshot.error}</p>
-          <button onClick={() => void session.reload()}>Retry folder</button>
-        </div>
-      )}
-      {snapshot.notice && <p role="status">{snapshot.notice}</p>}
-      {snapshot.status === 'ready' && (
-        <>
-          {snapshot.entries.length === 0 ? (
-            <p className={styles.empty}>This folder is empty.</p>
-          ) : (
-            <ul className={styles.list} aria-label="Folder contents">
-              {snapshot.entries.map((entry) => (
-                <li key={entry.id} className={styles.row}>
-                  <button
-                    className={`${styles.entry} ${selectedEntry?.id === entry.id ? styles.selected : ''}`}
-                    aria-label={`${entry.kind === 'directory' ? 'Open folder' : 'Select file'} ${entry.name}`}
-                    data-selected={selectedEntry?.id === entry.id || undefined}
-                    aria-pressed={
-                      entry.kind === 'file'
-                        ? selectedEntry?.id === entry.id
-                        : undefined
-                    }
-                    disabled={!!renaming}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' && entry.kind === 'file') {
-                        event.preventDefault()
-                        setSelected(entry.id)
-                        void openFile(entry.id)
-                        return
-                      }
-                      if (event.key === 'F2') {
-                        event.preventDefault()
-                        startRename(entry)
-                      }
-                    }}
-                    onDoubleClick={() => {
-                      if (entry.kind === 'file') void openFile(entry.id)
-                    }}
-                    onClick={() => {
-                      if (entry.kind === 'directory') navigate(entry.id)
-                      else {
-                        setSelected(entry.id)
-                        setOpenError(null)
-                        setFileNotice(
-                          'Use Open to open this file in its default application.',
-                        )
-                      }
-                    }}
-                  >
-                    <svg
-                      className={styles.icon}
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      {entry.kind === 'directory' ? (
-                        <path d="M3 6h7l2 3h9v11H3z" />
-                      ) : (
-                        <path d="M6 3h8l4 4v14H6z" />
-                      )}
-                    </svg>
-                    <span className={styles.name}>{entry.name}</span>
-                    <span className={styles.kind}>
-                      {entry.kind === 'directory'
-                        ? 'Folder'
-                        : `${entry.byteLength} bytes`}
-                    </span>
-                  </button>
-                  {entry.kind === 'directory' && (
-                    <button
-                      className={styles.selectFolder}
-                      aria-label={`Select folder ${entry.name}`}
-                      aria-pressed={selectedEntry?.id === entry.id}
-                      disabled={!!renaming}
-                      onClick={() => {
-                        setSelected(entry.id)
-                        setOpenError(null)
-                        setFileNotice(null)
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === 'F2') {
-                          event.preventDefault()
-                          startRename(entry)
-                        }
-                      }}
-                    >
-                      Select
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+          <button
+            aria-label="Browse workspace"
+            aria-current={
+              snapshot.directoryId === ROOT_NODE_ID ? 'page' : undefined
+            }
+            disabled={!commandsAvailable}
+            onClick={() => navigate(ROOT_NODE_ID)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path d="M8 21h8m-4-4v4" />
+            </svg>
+            Workspace
+          </button>
+          <p>Personal files, available in this browser.</p>
+        </nav>
+        <div className={styles.browser}>
+          <nav className={styles.breadcrumbs} aria-label="Folder path">
+            {snapshot.breadcrumbs.map((crumb, index) => (
+              <button
+                key={crumb.id}
+                disabled={!!renaming}
+                aria-current={
+                  crumb.id === snapshot.directoryId ? 'location' : undefined
+                }
+                onClick={() => navigate(crumb.id)}
+              >
+                {index > 0 && (
+                  <span className={styles.separator} aria-hidden="true">
+                    ›
+                  </span>
+                )}
+                {crumb.name}
+              </button>
+            ))}
+          </nav>
+          <h3 ref={heading} tabIndex={-1} className={styles.heading}>
+            {snapshot.breadcrumbs.at(-1)?.name ?? 'Files'}
+          </h3>
+          {snapshot.status === 'loading' && (
+            <p role="status">Loading folder…</p>
           )}
-        </>
-      )}
+          {snapshot.status === 'error' && (
+            <div role="alert">
+              <p>{snapshot.error}</p>
+              <button onClick={() => void session.reload()}>
+                Retry folder
+              </button>
+            </div>
+          )}
+          {snapshot.notice && <p role="status">{snapshot.notice}</p>}
+          {snapshot.status === 'ready' && (
+            <>
+              {snapshot.entries.length === 0 ? (
+                <p className={styles.empty}>This folder is empty.</p>
+              ) : (
+                <ul className={styles.list} aria-label="Folder contents">
+                  {snapshot.entries.map((entry) => (
+                    <li key={entry.id} className={styles.row}>
+                      <button
+                        className={`${styles.entry} ${selectedEntry?.id === entry.id ? styles.selected : ''}`}
+                        aria-label={`${entry.kind === 'directory' ? 'Open folder' : 'Select file'} ${entry.name}`}
+                        data-selected={
+                          selectedEntry?.id === entry.id || undefined
+                        }
+                        aria-pressed={
+                          entry.kind === 'file'
+                            ? selectedEntry?.id === entry.id
+                            : undefined
+                        }
+                        disabled={!!renaming}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' && entry.kind === 'file') {
+                            event.preventDefault()
+                            setSelected(entry.id)
+                            void openFile(entry.id)
+                            return
+                          }
+                          if (event.key === 'F2') {
+                            event.preventDefault()
+                            startRename(entry)
+                          }
+                        }}
+                        onDoubleClick={() => {
+                          if (entry.kind === 'file') void openFile(entry.id)
+                        }}
+                        onClick={() => {
+                          if (entry.kind === 'directory') navigate(entry.id)
+                          else {
+                            setSelected(entry.id)
+                            setOpenError(null)
+                            setFileNotice(
+                              'Use Open to open this file in its default application.',
+                            )
+                          }
+                        }}
+                      >
+                        <svg
+                          className={styles.icon}
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          {entry.kind === 'directory' ? (
+                            <path d="M3 6h7l2 3h9v11H3z" />
+                          ) : (
+                            <path d="M6 3h8l4 4v14H6z" />
+                          )}
+                        </svg>
+                        <span className={styles.name}>{entry.name}</span>
+                        <span className={styles.kind}>
+                          {entry.kind === 'directory'
+                            ? 'Folder'
+                            : `${entry.byteLength} bytes`}
+                        </span>
+                      </button>
+                      {entry.kind === 'directory' && (
+                        <button
+                          className={styles.selectFolder}
+                          aria-label={`Select folder ${entry.name}`}
+                          aria-pressed={selectedEntry?.id === entry.id}
+                          disabled={!!renaming}
+                          onClick={() => {
+                            setSelected(entry.id)
+                            setOpenError(null)
+                            setFileNotice(null)
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === 'F2') {
+                              event.preventDefault()
+                              startRename(entry)
+                            }
+                          }}
+                        >
+                          Select
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+          <footer className={styles.footer}>
+            {snapshot.status === 'ready'
+              ? `${snapshot.entries.length} ${snapshot.entries.length === 1 ? 'item' : 'items'}`
+              : 'Reading workspace…'}
+            {selectedEntry && <span>{selectedEntry.name} selected</span>}
+          </footer>
+        </div>
+      </div>
       {operationNotice && <p role="status">{operationNotice}</p>}
       {fileNotice && selectedEntry && <p role="status">{fileNotice}</p>}
       {uploading && (

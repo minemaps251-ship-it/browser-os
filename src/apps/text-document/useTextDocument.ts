@@ -18,6 +18,7 @@ export function useTextDocument(
       (id) => {
         runtime.bindProcessDocument(processId, id)
       },
+      { drafts: runtime.drafts, app: 'notes' },
     ),
   )
   useEffect(() => {

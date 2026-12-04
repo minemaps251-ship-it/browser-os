@@ -1,3 +1,6 @@
+import { AppIcon } from '../../ui/AppIcon'
+import { WindowOverview } from '../overview/WindowOverview'
+import { DraftRecovery } from '../drafts/DraftRecovery'
 import { MenuBar } from './MenuBar'
 import { SearchControl } from '../search/SearchControl'
 import { useDesktopPreferences } from './useDesktopPreferences'
@@ -46,12 +49,14 @@ export function DesktopShell() {
       <header className={styles.header}>
         <MenuBar />
         <div className={styles.systemControls}>
+          <WindowOverview />
           <SearchControl />
           <RefreshControl refresh={runtime.refresh} />
           <ThemeControl settings={runtime.settings} />
           <DesktopClock />
         </div>
       </header>
+      <DraftRecovery />
       {runtime.storageMode === 'temporary' && (
         <p className={styles.status} role="status">
           Temporary workspace — files will be lost when you reload.
@@ -139,7 +144,7 @@ export function DesktopShell() {
               }}
             >
               <span className={styles.appIcon} aria-hidden="true">
-                {app.icon}
+                <AppIcon appId={app.id} fallback={app.icon} />
               </span>
               <span className={styles.appLabel}>{app.name}</span>
             </button>

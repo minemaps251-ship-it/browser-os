@@ -13,6 +13,7 @@ export function useEditorWorkspace({
       runtime.vfs,
       runtime.refresh,
       launchInput.kind === 'file' ? launchInput.fileId : null,
+      runtime.drafts,
     ),
   )
   const snapshot = useSyncExternalStore(

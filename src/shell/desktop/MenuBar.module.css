@@ -62,3 +62,12 @@
     min-height: 36px;
   }
 }
+
+.bar .system .name {
+  font-size: 13px;
+  letter-spacing: -0.3px;
+}
+.bar button:hover,
+.bar button[aria-expanded='true'] {
+  background: var(--surface-hover);
+}

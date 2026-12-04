@@ -23,7 +23,7 @@ export function DesktopSettings() {
             })
           }}
         >
-          <option value="warm">Warm dunes</option>
+          <option value="warm">Alpine dusk</option>
           <option value="cool">Coastal blue</option>
         </select>
       </label>

@@ -82,7 +82,6 @@ export function TextDocumentView({
     closeDescriptionId = useId()
   return (
     <div className={`${styles.app} ${code ? styles.code : ''}`}>
-      {showNew && <button onClick={notes.newDocument}>New document</button>}
       {snapshot.status === 'loading' && <p role="status">Loading file…</p>}
       {snapshot.status === 'error' && (
         <>
@@ -99,7 +98,11 @@ export function TextDocumentView({
             </p>
           </header>
           <div className={styles.actions}>
+            {showNew && (
+              <button onClick={notes.newDocument}>New document</button>
+            )}
             <button
+              className={styles.primary}
               ref={saveButton}
               disabled={
                 snapshot.saving ||
@@ -128,6 +131,26 @@ export function TextDocumentView({
                         : 'Not saved'}
             </p>
           </div>
+          {notes.recovery.phase === 'pending' && (
+            <p className={styles.recovery} aria-live="polite">
+              Saving recovery draft…
+            </p>
+          )}
+          {notes.recovery.phase === 'saved' && snapshot.dirty && (
+            <p className={styles.recovery} aria-live="polite">
+              {notes.recovery.persistent
+                ? 'Recovery draft saved locally. The file still needs Save.'
+                : 'Temporary recovery draft — lost on reload. The file still needs Save.'}
+            </p>
+          )}
+          {notes.recovery.phase === 'error' && (
+            <div role="alert">
+              <p>{notes.recovery.message}</p>
+              <button onClick={notes.retryRecovery}>
+                Retry recovery draft
+              </button>
+            </div>
+          )}
           {snapshot.notice && <p role="alert">{snapshot.notice}</p>}
           {snapshot.availability !== 'available' && (
             <button disabled={snapshot.saving} onClick={() => void retry()}>

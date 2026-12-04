@@ -1,3 +1,6 @@
+import { createDraftService, type DraftService } from '../core/drafts/service'
+import { createMemoryDraftRepository } from '../core/drafts/types'
+import { createIndexedDbDraftRepository } from '../core/storage/draftRepository'
 import {
   createPreferenceService,
   createMemoryPreferenceRepository,
@@ -30,6 +33,7 @@ const options = {
   createOperationId: () => crypto.randomUUID(),
 }
 export interface Workspace {
+  readonly drafts: DraftService
   readonly preferences: ReturnType<typeof createPreferenceService>
   readonly vfs: ReturnType<typeof createVfsService>
   readonly settings: SettingsService
@@ -39,6 +43,10 @@ export interface Workspace {
   dispose(): void
 }
 export function persistentWorkspace(connection: DatabaseConnection): Workspace {
+  const drafts = createDraftService(
+    createIndexedDbDraftRepository(connection),
+    true,
+  )
   const preferences = createPreferenceService(
     createIndexedDbPreferenceRepository(connection),
   )
@@ -55,6 +63,7 @@ export function persistentWorkspace(connection: DatabaseConnection): Workspace {
     validate: () => validateStoredMetadata(connection),
   })
   return {
+    drafts,
     preferences,
     refresh,
     vfs: createVfsService(createIndexedDbVfsRepository(connection, options)),
@@ -62,6 +71,7 @@ export function persistentWorkspace(connection: DatabaseConnection): Workspace {
     mode: 'persistent',
     prepareExport: exporter.prepare,
     dispose: () => {
+      drafts.dispose()
       preferences.dispose()
       refresh.dispose()
       settings.dispose()
@@ -71,6 +81,7 @@ export function persistentWorkspace(connection: DatabaseConnection): Workspace {
   }
 }
 export function temporaryWorkspace(): Workspace {
+  const drafts = createDraftService(createMemoryDraftRepository(), false)
   const preferences = createPreferenceService(
     createMemoryPreferenceRepository(),
   )
@@ -94,6 +105,7 @@ export function temporaryWorkspace(): Workspace {
     validate: async () => ({ ok: true }),
   })
   return {
+    drafts,
     preferences,
     refresh,
     settings,
@@ -101,6 +113,7 @@ export function temporaryWorkspace(): Workspace {
     mode: 'temporary',
     prepareExport: exporter.prepare,
     dispose: () => {
+      drafts.dispose()
       preferences.dispose()
       refresh.dispose()
       settings.dispose()

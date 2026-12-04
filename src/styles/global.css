@@ -39,3 +39,25 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+input,
+textarea,
+select {
+  font: inherit;
+  accent-color: var(--accent);
+}
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+::selection {
+  color: var(--selected-text);
+  background: var(--selected-surface);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-border) transparent;
+}

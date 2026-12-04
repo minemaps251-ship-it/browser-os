@@ -1,0 +1,42 @@
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 24%;
+  color: #fff;
+  background: linear-gradient(145deg, #7182a0, #445473);
+  box-shadow:
+    inset 0 1px 1px #ffffff80,
+    inset 0 -1px 2px #00000018,
+    0 3px 6px #14213520;
+  font-weight: 650;
+}
+.icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.icon[data-icon-app='about'] {
+  background: linear-gradient(145deg, #9b96ff, #5854cf);
+}
+.icon[data-icon-app='files'] {
+  background: linear-gradient(145deg, #72ccff, #2385e7);
+}
+.icon[data-icon-app='terminal'] {
+  background: linear-gradient(145deg, #67798b, #283c4a);
+}
+.icon[data-icon-app='code-editor'] {
+  background: linear-gradient(145deg, #579eff, #3560d7);
+}
+.icon[data-icon-app='notes'] {
+  background: linear-gradient(145deg, #ffdb82, #e9aa45);
+}
+.icon[data-icon-app='settings'] {
+  background: linear-gradient(145deg, #b8c2d2, #6f7d95);
+}
+@media (forced-colors: active) {
+  .icon {
+    border: 1px solid CanvasText;
+  }
+}
