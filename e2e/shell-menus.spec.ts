@@ -193,6 +193,7 @@ test('Dock supports pinning, keyboard reorder, drag reorder and reload persisten
       .evaluateAll((elements) =>
         elements.map((element) => element.getAttribute('aria-label')),
       )
+  await expect(dock.getByRole('button').first()).toBeVisible()
   const original = await names()
   const first = dock.getByRole('button').first()
   await first.focus()

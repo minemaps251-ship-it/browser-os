@@ -95,6 +95,22 @@ explicit confirmation. Drafts from another browser tab may appear; deletion chec
 the selected revision to protect newer edits. Saving or finally discarding an open
 document clears its own draft; cancelling a window close keeps every tab's draft.
 
+In Settings → **Workspace session**, enable **Continue where I left off** to reopen
+apps, saved documents and Editor tabs on the next launch. The setting is off by
+default. Session snapshots retain tab order and the active tab, window stacking,
+focus, minimized state, sizes and placement; bounds are fitted to the current screen.
+Missing files/apps are skipped with a notice. Restore runs only at startup; Refresh
+never replaces your open workspace. Unsaved text uses separate recovery drafts.
+
+Session writes are coalesced at 500 ms after committed changes, with a limit of 20
+windows and 20 documents per window. A newer snapshot from another browser tab
+blocks stale writes. **Save this workspace instead** explicitly chooses this tab;
+failed or invalid reads/writes preserve the previous record. Turning restoration
+off clears its descriptors without deleting files or drafts. Temporary-mode
+snapshots disappear on reload; JSON export excludes session layout. Only the latest
+committed snapshot is recoverable; final unload writes are best effort. Undo history,
+editor selection, Terminal commands/cwd and Files navigation are not restored.
+
 ## A short walkthrough
 
 1. In Files, create `hello.txt`, open it in Notes, enter text and save.
@@ -129,13 +145,13 @@ Run these sequentially: preview suites share the build directory and server port
 On Linux, use Playwright's `install --with-deps` to install system libraries too.
 See [CONTRIBUTING](CONTRIBUTING.md) for CI, reports and setup details.
 
-The current local feature validation passes 627 unit/integration tests, 132 Chromium
-scenarios, two native IndexedDB draft repository checks and 74 Firefox/WebKit smoke
+The current local feature validation passes 635 unit/integration tests, 135 Chromium
+scenarios, four native IndexedDB draft/session repository checks and 82 Firefox/WebKit smoke
 scenarios. The separate full persistence suite remains available through
 `npm run test:persistence`.
-GitHub Actions runs quality and browser jobs. The [hosted run for the last pushed commit](https://github.com/minemaps251-ship-it/browser-os/actions/runs/47347734409)
-passed quality, Chromium, native persistence and Firefox/WebKit smoke. New changes
-still need their own hosted run after pushing. Playwright WebKit coverage does not establish full Safari/iOS support.
+GitHub Actions runs quality and browser jobs. See the [hosted workflow runs](https://github.com/minemaps251-ship-it/browser-os/actions).
+Each new commit needs its own successful hosted checks. Playwright WebKit coverage
+does not establish full Safari/iOS support.
 
 `npm run test:performance` profiles 1,000 files, ten windows, a roughly 256 KiB
 editor document and repeated resource release. It emits timings, browser trace,
@@ -154,7 +170,8 @@ speed thresholds and does not certify the absence of all memory leaks.
   independently of VFS quotas. Only the latest committed draft can be recovered;
   edits since that commit may be lost. Temporary-mode drafts are lost on reload,
   and workspace JSON export excludes drafts.
-- Open tabs and undo history do not survive reload or tab termination.
+- Undo history does not survive reload or tab termination. Open saved-document tabs
+  are restored only when workspace session restoration is enabled.
   Before-unload protection and final visibility-triggered draft writes are best effort.
 - Keyboard, focus, reduced motion, selected contrast and forced-color paths have
   automated checks. Manual VoiceOver, actual 200% browser zoom, OS IME and hardware

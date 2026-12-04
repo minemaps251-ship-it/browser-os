@@ -35,7 +35,11 @@ export function useWindowOverview() {
     [desktop, runtime],
   )
   function showDesktop() {
-    if (document.querySelector('dialog[open]')) return
+    if (
+      runtime.session.getSnapshot().phase !== 'ready' ||
+      document.querySelector('dialog[open]')
+    )
+      return
     operating.current = true
     try {
       const state = runtime.windows.getState()
@@ -56,7 +60,10 @@ export function useWindowOverview() {
     }
   }
   function showOverview() {
-    if (!document.querySelector('dialog[open]')) {
+    if (
+      runtime.session.getSnapshot().phase === 'ready' &&
+      !document.querySelector('dialog[open]')
+    ) {
       setTarget(null)
       setOpen(true)
     }
@@ -64,6 +71,7 @@ export function useWindowOverview() {
   useEffect(() => {
     function key(event: KeyboardEvent) {
       if (
+        runtime.session.getSnapshot().phase !== 'ready' ||
         event.defaultPrevented ||
         event.repeat ||
         event.isComposing ||

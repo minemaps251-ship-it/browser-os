@@ -1,3 +1,8 @@
+import {
+  createMemorySessionRepository,
+  type SessionRepository,
+} from '../core/session/types'
+import { createIndexedDbSessionRepository } from '../core/storage/sessionRepository'
 import { createDraftService, type DraftService } from '../core/drafts/service'
 import { createMemoryDraftRepository } from '../core/drafts/types'
 import { createIndexedDbDraftRepository } from '../core/storage/draftRepository'
@@ -33,6 +38,7 @@ const options = {
   createOperationId: () => crypto.randomUUID(),
 }
 export interface Workspace {
+  readonly sessionRepository: SessionRepository
   readonly drafts: DraftService
   readonly preferences: ReturnType<typeof createPreferenceService>
   readonly vfs: ReturnType<typeof createVfsService>
@@ -63,6 +69,7 @@ export function persistentWorkspace(connection: DatabaseConnection): Workspace {
     validate: () => validateStoredMetadata(connection),
   })
   return {
+    sessionRepository: createIndexedDbSessionRepository(connection),
     drafts,
     preferences,
     refresh,
@@ -105,6 +112,7 @@ export function temporaryWorkspace(): Workspace {
     validate: async () => ({ ok: true }),
   })
   return {
+    sessionRepository: createMemorySessionRepository(),
     drafts,
     preferences,
     refresh,

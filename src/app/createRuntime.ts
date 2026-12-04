@@ -1,3 +1,4 @@
+import { createSessionService } from '../core/session/service'
 import { createCommandService } from '../core/commands/service'
 import { createElement, type ReactElement } from 'react'
 import { createRegistry } from '../core/applications/registry'
@@ -16,6 +17,15 @@ export function createBrowserRuntime(
     registrations.map((entry) => [entry.manifest.id, entry]),
   )
   const contents = new Map<ProcessId, ReactElement>()
+  const getUsableArea = () => {
+    const area = document
+      .getElementById('desktop-workspace')
+      ?.getBoundingClientRect()
+    return {
+      width: Math.max(1, area?.width || window.innerWidth - 32),
+      height: Math.max(1, area?.height || window.innerHeight - 180),
+    }
+  }
   const runtime = createRuntime({
     registry,
     ids: {
@@ -23,22 +33,20 @@ export function createBrowserRuntime(
       window: () => crypto.randomUUID() as WindowId,
     },
     now: Date.now,
-    getUsableArea: () => {
-      const area = document
-        .getElementById('desktop-workspace')
-        ?.getBoundingClientRect()
-      return {
-        width: Math.max(1, area?.width || window.innerWidth - 32),
-        height: Math.max(1, area?.height || window.innerHeight - 180),
-      }
-    },
+    getUsableArea,
     load: async (appId, scope, context) => {
       const entry = entries.get(appId)
       if (!entry) throw new Error('Missing application renderer')
       const module = await entry.load()
       if (!scope.signal.aborted) {
-        if (context.input.kind === 'file') {
-          const file = await workspace.vfs.stat(context.input.fileId)
+        const inputs =
+          context.input.kind === 'documents'
+            ? context.input.fileIds.filter((id) => id !== null)
+            : context.input.kind === 'file'
+              ? [context.input.fileId]
+              : []
+        for (const id of inputs) {
+          const file = await workspace.vfs.stat(id)
           if (!file.ok || file.value.kind !== 'file')
             throw new Error('File is unavailable')
         }
@@ -62,10 +70,38 @@ export function createBrowserRuntime(
   })
   const commands = createCommandService()
   const fileOpening = createFileOpeningService(runtime, workspace.vfs)
+  const session = createSessionService({
+    repository: workspace.sessionRepository,
+    runtime,
+    vfs: workspace.vfs,
+    applyLayout: (id, layout) => {
+      const area = getUsableArea()
+      runtime.resizeWindow(
+        id,
+        layout.placement.kind === 'normal'
+          ? layout.bounds
+          : layout.placement.restoreBounds,
+        area,
+      )
+      if (layout.placement.kind === 'maximized') runtime.maximizeWindow(id)
+      else if (layout.placement.kind === 'tiled')
+        runtime.snapWindow(id, layout.placement.tile, area)
+      if (layout.status === 'minimized') runtime.minimizeWindow(id)
+    },
+  })
   let disposed = false
   return {
     ...runtime,
     commands,
+    session,
+    bindProcessDocument: (
+      processId: ProcessId,
+      fileId: Parameters<typeof runtime.bindProcessDocument>[1],
+    ) => {
+      const changed = runtime.bindProcessDocument(processId, fileId)
+      if (changed) session.changed()
+      return changed
+    },
     drafts: workspace.drafts,
     preferences: workspace.preferences,
     vfs: workspace.vfs,
@@ -78,6 +114,7 @@ export function createBrowserRuntime(
     dispose: () => {
       if (disposed) return
       disposed = true
+      session.dispose()
       fileOpening.dispose()
       commands.dispose()
       runtime.dispose()

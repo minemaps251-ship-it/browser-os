@@ -3,6 +3,10 @@ import desktop from './playwright.config.js'
 
 // Reuse the same critical contracts rather than maintaining weaker browser copies.
 const scenarios = [
+  'session restore reopens saved Notes and Editor tabs, preserves active selection and minimized geometry, and keeps unsaved text in recovery drafts',
+  'session restore skips deleted documents, fits a smaller screen and can be turned off without deleting saved files',
+  'session storage rejects aborted and stale two-tab writes and retries only after explicitly choosing the current workspace',
+  'keeps the appearance selector and clock reachable on a small screen',
   'overview handles ten windows with keyboard navigation and a minimized draft without extra app instances',
   'window overview preserves editor history, restores minimized notes and returns focus without duplicating applications',
   'show desktop returns the original visible group and geometry while leaving previously minimized windows hidden',
@@ -47,6 +51,8 @@ export default defineConfig({
   workers: 2,
   outputDir: 'test-results/cross-browser',
   testMatch: [
+    'session-restore.spec.ts',
+    'appearance.spec.ts',
     'window-overview.spec.ts',
     'draft-recovery.spec.ts',
     'search.spec.ts',

@@ -1,3 +1,4 @@
+import { decodeDocuments } from '../session/types'
 import type { SnapTarget } from '../windows/tiling'
 import type { NodeId } from '../filesystem/types'
 import type { ApplicationLaunchInput } from '../applications/launchInput'
@@ -103,6 +104,14 @@ export function createRuntime(deps: Dependencies) {
       if (disposed || scope.signal.aborted)
         throw new Error('Application launch was cancelled.')
       const windowId = deps.ids.window()
+      processes.set(processId, {
+        id: processId,
+        appId,
+        status: 'running',
+        startedAt,
+        launchInput,
+        documentFileId: launchInput.kind === 'file' ? launchInput.fileId : null,
+      })
       windows.open({
         id: windowId,
         appId,
@@ -115,14 +124,6 @@ export function createRuntime(deps: Dependencies) {
           deps.getUsableArea(),
           windows.read.getState().order.length,
         ),
-      })
-      processes.set(processId, {
-        id: processId,
-        appId,
-        status: 'running',
-        startedAt,
-        launchInput,
-        documentFileId: launchInput.kind === 'file' ? launchInput.fileId : null,
       })
       return { ok: true, windowId, processId }
     } catch {
@@ -144,6 +145,18 @@ export function createRuntime(deps: Dependencies) {
     if (disposed)
       return Promise.resolve({ ok: false, message: 'BrowserOS is stopped.' })
     const manifest = deps.registry.get(appId)
+    if (input.kind === 'documents') {
+      try {
+        decodeDocuments(input)
+        if (manifest?.fileOpenPolicy !== 'reuse-window')
+          throw new Error('Unsupported document session')
+      } catch {
+        return Promise.resolve({
+          ok: false,
+          message: 'Application does not accept this document session.',
+        })
+      }
+    }
     if (input.kind === 'file' && manifest?.instancePolicy !== 'multiple')
       return Promise.resolve({
         ok: false,
@@ -159,6 +172,12 @@ export function createRuntime(deps: Dependencies) {
           processes.get(window.processId)?.status !== 'crashed',
       )
       if (existing) {
+        if (input.kind === 'documents')
+          return Promise.resolve({
+            ok: false,
+            message:
+              'Application is already open; its current documents have been kept.',
+          })
         if (
           input.kind === 'file' &&
           !deliverFile(existing.processId, input.fileId)
@@ -191,9 +210,11 @@ export function createRuntime(deps: Dependencies) {
           : starting
     }
     const launchInput: ApplicationLaunchInput = Object.freeze(
-      input.kind === 'file'
-        ? { kind: 'file', fileId: input.fileId }
-        : { kind: 'default' },
+      input.kind === 'documents'
+        ? { kind: 'documents', ...decodeDocuments(input) }
+        : input.kind === 'file'
+          ? { kind: 'file', fileId: input.fileId }
+          : { kind: 'default' },
     )
     const promise = start(appId, launchInput)
     if (

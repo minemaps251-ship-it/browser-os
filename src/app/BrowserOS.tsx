@@ -1,3 +1,4 @@
+import { SessionLifecycle } from './SessionLifecycle'
 import styles from './BrowserOS.module.css'
 import { AppBoundary } from './AppBoundary'
 import { RuntimeProvider } from './RuntimeProvider'
@@ -23,6 +24,7 @@ export function BrowserOS({ runtime }: { runtime: BrowserRuntime }) {
       <RuntimeProvider runtime={runtime}>
         <ThemeAppearance settings={runtime.settings} />
         <WorkspaceRefresh refresh={runtime.refresh} />
+        <SessionLifecycle />
         <DesktopShell />
       </RuntimeProvider>
     </AppBoundary>

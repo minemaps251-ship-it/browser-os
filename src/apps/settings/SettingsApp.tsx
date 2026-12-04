@@ -1,3 +1,4 @@
+import { WorkspaceSessionSettings } from './WorkspaceSessionSettings'
 import { AppIcon } from '../../ui/AppIcon'
 import { DesktopSettings } from './DesktopSettings'
 import { useId } from 'react'
@@ -105,6 +106,7 @@ export default function SettingsApp() {
         </p>
       </section>
       <DesktopSettings />
+      <WorkspaceSessionSettings />
       <WorkspaceExport />
     </div>
   )

@@ -1,3 +1,4 @@
+import type { SessionDocuments } from '../../core/session/types'
 import type { DraftService } from '../../core/drafts/service'
 import type { NodeId } from '../../core/filesystem/types'
 import type { VirtualFileSystem } from '../../core/filesystem/service'
@@ -26,6 +27,7 @@ export function createEditorWorkspace(
   refresh: RefreshService,
   initialFile: NodeId | null,
   drafts?: DraftService,
+  restoredDocuments?: SessionDocuments,
 ) {
   type Entry = {
     id: string
@@ -124,7 +126,14 @@ export function createEditorWorkspace(
     })
     return pending
   }
-  add(initialFile)
+  if (restoredDocuments) {
+    restoredDocuments.fileIds.forEach((id) => add(id))
+    activeId =
+      restoredDocuments.activeIndex !== null
+        ? (entries[restoredDocuments.activeIndex]?.id ?? null)
+        : null
+    publish()
+  } else add(initialFile)
   return {
     getSnapshot: () => snapshot,
     subscribe: (listener: () => void) => {

@@ -231,6 +231,10 @@ test('keeps the appearance selector and clock reachable on a small screen', asyn
   await expect(page.locator('header time')).toBeInViewport()
   await choice.selectOption('dark')
   await expect(choice).toHaveValue('dark')
+  await page.addStyleTag({
+    content: ':root { font-family: Arial, sans-serif; font-size: 17px; }',
+  })
+  await expect(choice).toBeInViewport()
   const choiceBox = await choice.boundingBox()
   const clockBox = await page.locator('header time').boundingBox()
   expect(choiceBox).not.toBeNull()

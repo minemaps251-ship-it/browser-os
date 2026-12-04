@@ -14,6 +14,7 @@ export function useEditorWorkspace({
       runtime.refresh,
       launchInput.kind === 'file' ? launchInput.fileId : null,
       runtime.drafts,
+      launchInput.kind === 'documents' ? launchInput : undefined,
     ),
   )
   const snapshot = useSyncExternalStore(
@@ -30,6 +31,21 @@ export function useEditorWorkspace({
   )
   useEffect(
     () => runtime.registerCloseGuard(processId, workspace.requestCloseWindow),
+    [runtime, processId, workspace],
+  )
+  useEffect(
+    () =>
+      runtime.session.registerDocuments(processId, {
+        subscribe: workspace.subscribe,
+        getSnapshot: () => {
+          const state = workspace.getSnapshot()
+          const index = state.tabs.findIndex((tab) => tab.id === state.activeId)
+          return {
+            fileIds: state.tabs.map((tab) => tab.fileId),
+            activeIndex: index >= 0 ? index : null,
+          }
+        },
+      }),
     [runtime, processId, workspace],
   )
   const currentFile =

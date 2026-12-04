@@ -6,6 +6,7 @@ export function useShellShortcuts() {
   useEffect(() => {
     function key(event: KeyboardEvent) {
       if (
+        runtime.session.getSnapshot().phase !== 'ready' ||
         event.defaultPrevented ||
         event.repeat ||
         event.isComposing ||

@@ -7,7 +7,7 @@ import { useDesktopPreferences } from './useDesktopPreferences'
 import { useShellShortcuts } from '../commands/useShellShortcuts'
 import { PopupMenu, type MenuAnchor } from '../menu/PopupMenu'
 import styles from './DesktopShell.module.css'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { useRuntime } from '../../app/runtimeContext'
 import type { AppId } from '../../core/shared/ids'
 import { WindowLayer } from '../windows/WindowLayer'
@@ -20,6 +20,10 @@ import { DesktopWallpaper } from './DesktopWallpaper'
 
 export function DesktopShell() {
   const runtime = useRuntime()
+  const sessionPhase = useSyncExternalStore(
+    runtime.session.subscribe,
+    () => runtime.session.getSnapshot().phase,
+  )
   useShellShortcuts()
   const preferences = useDesktopPreferences()
   const [context, setContext] = useState<MenuAnchor | null>(null)
@@ -41,6 +45,7 @@ export function DesktopShell() {
   }
   return (
     <main
+      inert={sessionPhase !== 'ready'}
       className={styles.desktop}
       data-wallpaper={preferences.value.wallpaper}
       data-reduce-motion={preferences.value.reduceMotion}
@@ -52,8 +57,10 @@ export function DesktopShell() {
           <WindowOverview />
           <SearchControl />
           <RefreshControl refresh={runtime.refresh} />
-          <ThemeControl settings={runtime.settings} />
-          <DesktopClock />
+          <div className={styles.appearanceClock}>
+            <ThemeControl settings={runtime.settings} />
+            <DesktopClock />
+          </div>
         </div>
       </header>
       <DraftRecovery />
